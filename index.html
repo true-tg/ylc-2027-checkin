@@ -255,7 +255,7 @@
 
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
           <h4 class="font-bold text-sm text-slate-800 mb-1">Імпорт із файлу CSV</h4>
-          <p class="text-xs text-slate-500 mb-3">Завантажте таблицю учасників у форматі <code>.csv</code> (підтримуються колонки: id, lastName, firstName, middleName, section, region, phone, docNumber, isMinor, escortId).</p>
+          <p class="text-xs text-slate-500 mb-3">Завантажте таблицю делегатів або <strong>«Список запрошених»</strong> у форматі <code>.csv</code>. Записи <strong>додаються</strong> до поточної бази (або оновлюються за ID / ПІБ) і не видаляють делегатів.</p>
           <label class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">
             <i data-lucide="upload" class="w-4 h-4"></i> Обрати файл CSV
             <input type="file" accept=".csv" class="hidden" onchange="app.importCSV(event)" />
@@ -1464,34 +1464,128 @@
           skipEmptyLines: true,
           complete: (res) => {
             if (!res.data || !res.data.length) return this.toast('Файл порожній', 'error');
-            const mapped = res.data.map((row, idx) => ({
-              id: row.id || `D-${String(idx + 100).padStart(4, '0')}`,
-              lastName: row.lastName || row['Прізвище'] || 'Без прізвища',
-              firstName: row.firstName || row["Ім'я"] || '',
-              middleName: row.middleName || row['По батькові'] || '',
-              birthDate: row.birthDate || '2003-01-01',
-              age: parseInt(row.age || 22, 10),
-              docNumber: row.docNumber || row['Серія/№'] || '',
-              region: row.region || row['Область'] || '',
-              section: row.section || row['Секція'] || SECTIONS[0],
-              role: row.role || 'Делегат',
-              phone: row.phone || '',
-              isMinor: row.isMinor === 'true' || row.isMinor === 'ТАК',
-              escortId: row.escortId || '',
-              specialNeeds: row.specialNeeds || 'Немає',
-              verificationStatus: row.verificationStatus || 'Верифіковано',
-              checkinStatus: row.checkinStatus || 'Не прибув',
-              checkinTime: row.checkinTime || '',
-              checkpoints: [],
-              carPlate: row.carPlate || ''
-            }));
-            this.participants = mapped;
+
+            // Helper: case-insensitive column lookup
+            const pick = (row, keys) => {
+              const rowKeys = Object.keys(row);
+              for (const k of keys) {
+                const exact = rowKeys.find(rk => rk.trim().toLowerCase() === k.toLowerCase());
+                if (exact && row[exact] !== undefined && String(row[exact]).trim() !== '') {
+                  return String(row[exact]).trim();
+                }
+              }
+              return '';
+            };
+
+            // Detect if CSV is a Guests / VIP list
+            const headersLower = (res.meta?.fields || Object.keys(res.data[0] || {})).map(h => h.toLowerCase());
+            const isGuestList =
+              file.name.toLowerCase().includes('запрошен') ||
+              headersLower.some(h => h.includes('авто') || h.includes('посада') || h.includes('машин') || h.includes('транспорт') || h.includes('піб'));
+
+            let added = 0;
+            let updated = 0;
+
+            res.data.forEach((row, idx) => {
+              // Extract full name or split parts
+              const fullNameRaw = pick(row, ['ПІБ', 'П.І.Б.', 'ПІБ учасника', 'ПІБ гостя', "Повне ім'я", 'fullName', 'name', 'Учасник', 'Гість']);
+              let lastName = pick(row, ['lastName', 'Прізвище']);
+              let firstName = pick(row, ['firstName', "Ім'я", 'Імя']);
+              let middleName = pick(row, ['middleName', 'По батькові']);
+
+              if (!lastName && fullNameRaw) {
+                const parts = fullNameRaw.replace(/\s+/g, ' ').split(' ');
+                lastName = parts[0] || 'Без прізвища';
+                firstName = parts[1] || '';
+                middleName = parts.slice(2).join(' ') || '';
+              }
+              if (!lastName) return; // skip empty/title rows
+
+              const rawNum = pick(row, ['№', 'num', 'No', 'Номер']);
+              const rawId = pick(row, ['id', 'ID']);
+              const position = pick(row, ['Посада', 'Організація', 'organization', 'position', 'Місце роботи', 'Статус']);
+              const carPlate = pick(row, ['Авто', 'Номер авто', 'Автомобіль', 'carPlate', 'Транспорт', 'КПП']);
+              const region = pick(row, ['region', 'Область', 'Місто', 'Регіон']) || (isGuestList ? 'м. Київ' : '');
+              const section = pick(row, ['section', 'Секція']) || (isGuestList ? 'Загальний протокол' : SECTIONS[0]);
+              const phone = pick(row, ['phone', 'Телефон', 'Тел.']);
+              const docNumber = pick(row, ['docNumber', 'Серія/№', 'Паспорт', 'Документ']);
+
+              let id = rawId;
+              if (!id) {
+                if (isGuestList) {
+                  const num = parseInt(rawNum, 10) || (idx + 1);
+                  id = `V-${String(num).padStart(3, '0')}`;
+                } else {
+                  const existingMax = this.participants
+                    .filter(p => p.id.startsWith('D-'))
+                    .reduce((m, p) => Math.max(m, parseInt(p.id.slice(2), 10) || 0), 95);
+                  id = `D-${String(existingMax + added + 1).padStart(4, '0')}`;
+                }
+              }
+
+              const role = pick(row, ['role', 'Категорія', 'Роль']) || (isGuestList ? 'VIP' : 'Делегат');
+
+              const record = {
+                id,
+                lastName,
+                firstName,
+                middleName,
+                birthDate: pick(row, ['birthDate', 'Дата народження']) || '1990-01-01',
+                age: parseInt(pick(row, ['age', 'Вік']) || 30, 10),
+                gender: pick(row, ['gender', 'Стать']),
+                docType: pick(row, ['docType', 'Тип документа']) || 'ID-картка',
+                docNumber,
+                rnokpp: pick(row, ['rnokpp', 'РНОКПП']),
+                region,
+                city: pick(row, ['city', 'Населений пункт']),
+                organization: position || (isGuestList ? 'Запрошений гість' : ''),
+                quota: pick(row, ['quota', 'Квота']) || (isGuestList ? 'Запрошені' : 'Регіональна'),
+                section,
+                accessLevel: isGuestList ? 'VIP' : 'Повний',
+                role,
+                phone,
+                email: pick(row, ['email', 'Email']),
+                isMinor: ['true', 'так', 'yes', '1'].includes(pick(row, ['isMinor', 'Неповнолітній']).toLowerCase()),
+                escortId: pick(row, ['escortId', 'Супровід', 'ID супроводу']),
+                specialNeeds: pick(row, ['specialNeeds', 'Особливі потреби']) || 'Немає',
+                pdConsent: 'Так',
+                verificationStatus: pick(row, ['verificationStatus', 'Верифікація']) || 'Верифіковано',
+                checkinStatus: pick(row, ['checkinStatus', 'Статус чек-іну']) || 'Не прибув',
+                checkinTime: pick(row, ['checkinTime', 'Час прибуття']),
+                checkpoints: [],
+                carPlate
+              };
+
+              // Merge by ID or by full name (never overwrite other people)
+              const existingIdx = this.participants.findIndex(
+                p => p.id.toUpperCase() === id.toUpperCase() ||
+                     (`${p.lastName} ${p.firstName}`.toLowerCase() === `${lastName} ${firstName}`.toLowerCase() && p.role === role)
+              );
+
+              if (existingIdx >= 0) {
+                const prev = this.participants[existingIdx];
+                this.participants[existingIdx] = {
+                  ...prev,
+                  ...record,
+                  checkinStatus: prev.checkinStatus === 'Прибув' ? prev.checkinStatus : record.checkinStatus,
+                  checkinTime: prev.checkinTime || record.checkinTime,
+                  checkpoints: prev.checkpoints?.length ? prev.checkpoints : record.checkpoints
+                };
+                updated++;
+              } else {
+                this.participants.push(record);
+                added++;
+              }
+            });
+
             this.saveDB();
             this.closeSyncModal();
             this.render();
-            this.toast(`Імпортовано ${mapped.length} записів!`, 'ok');
-          }
+            this.toast(`Імпорт завершено: +${added} нових, ${updated} оновлено (Всього: ${this.participants.length})`, 'ok');
+          },
+          error: () => this.toast('Помилка читання CSV файлу', 'error')
         });
+        event.target.value = '';
       },
 
       resetDemoData() {
