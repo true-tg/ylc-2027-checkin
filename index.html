@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CONGRESS OS — Конгрес молодих лідерів – 2027</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Icons: Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- JsBarcode (Code128 linear barcode) -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+  <!-- QRCodeJS (QR code generator) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- PapaParse (CSV import/export) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+  <!-- html5-qrcode (Camera QR & Barcode scanner) -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <!-- Tone.js (Audio feedback for scanning without external audio URLs) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            rrDark: '#141554',
+            rrNavy: '#1A1B6B',
+            rrBlue: '#1D63DC',
+            rrBlueHover: '#1550B8',
+            rrSide: '#F5F6F8',
+            rrBorder: '#E0E2E7',
+            rrDanger: '#DC2626',
+            rrWarn: '#D97706',
+            rrOk: '#059669'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #FFFFFF;
+      color: #111827;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    /* High-contrast kiosk scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F5F6F8; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* Print Badge Styles (A6 / Thermal Printer clean layout) */
+    @media print {
+      body * { visibility: hidden !important; }
+      #print-badge-area, #print-badge-area * { visibility: visible !important; }
+      #print-badge-area {
+        position: fixed !important;
+        left: 50% !important;
+        top: 50% !important;
+        transform: translate(-50%, -50%) !important;
+        width: 105mm !important;
+        height: 148mm !important;
+        border: 2px solid #141554 !important;
+        box-shadow: none !important;
+        display: block !important;
+        z-index: 99999 !important;
+      }
+    }
+
+    .badge-role-delegate { background: linear-gradient(135deg, #141554 0%, #1D63DC 100%); }
+    .badge-role-speaker { background: linear-gradient(135deg, #064E3B 0%, #059669 100%); }
+    .badge-role-vip { background: linear-gradient(135deg, #1F2937 0%, #B45309 100%); }
+    .badge-role-org { background: linear-gradient(135deg, #7F1D1D 0%, #DC2626 100%); }
+    .badge-role-volunteer { background: linear-gradient(135deg, #7C2D12 0%, #EA580C 100%); }
+    .badge-role-media { background: linear-gradient(135deg, #4C1D95 0%, #7C3AED 100%); }
+    .badge-role-guest { background: linear-gradient(135deg, #334155 0%, #475569 100%); }
+
+    /* Scan pulse animation */
+    @keyframes scanLine {
+      0% { top: 10%; opacity: 0.2; }
+      50% { top: 88%; opacity: 1; }
+      100% { top: 10%; opacity: 0.2; }
+    }
+    .scanner-laser {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      height: 3px;
+      background: #10B981;
+      box-shadow: 0 0 12px #10B981;
+      animation: scanLine 2.2s infinite ease-in-out;
+    }
+
+    /* Fullscreen alert overlay transition */
+    .fade-in { animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden select-none sm:select-auto">
+
+  <!-- ==================== TOP HEADER (56px, #141554) ==================== -->
+  <header class="h-[56px] min-h-[56px] bg-rrDark text-white px-3 sm:px-5 flex items-center justify-between gap-2 shadow-md z-40">
+    <!-- Left: Brand + Event Title -->
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="flex items-center gap-2 bg-white/10 px-2.5 py-1 rounded border border-white/20 shrink-0">
+        <i data-lucide="shield-check" class="w-4 h-4 text-sky-300"></i>
+        <span class="font-extrabold tracking-wider text-xs sm:text-sm">CONGRESS OS</span>
+      </div>
+      <div class="hidden lg:block truncate">
+        <h1 class="font-bold text-sm xl:text-base tracking-wide uppercase leading-none">
+          КОНГРЕС МОЛОДИХ ЛІДЕРІВ – 2027
+        </h1>
+        <p class="text-[10px] text-sky-200/80 leading-tight mt-0.5">28–30 грудня 2026 · м. Київ · Стійка реєстрації</p>
+      </div>
+    </div>
+
+    <!-- Center: Active Checkpoint Selector -->
+    <div class="hidden md:flex items-center gap-2 bg-rrNavy px-2.5 py-1 rounded border border-white/15">
+      <span class="text-[11px] uppercase tracking-wider text-sky-200 font-semibold">Точка:</span>
+      <select id="active-checkpoint" onchange="app.changeCheckpoint(this.value)"
+        class="bg-transparent text-white text-xs font-semibold outline-none cursor-pointer pr-1">
+        <option value="gate" class="text-slate-900">1. КПП / Вхід на локацію</option>
+        <option value="registration" selected class="text-slate-900">2. Реєстрація (видача бейджа)</option>
+        <option value="food" class="text-slate-900">3. Харчування (Потік А-К / Л-Я)</option>
+        <option value="section" class="text-slate-900">4. Секційна зала (1–7)</option>
+        <option value="voting" class="text-slate-900">5. Голосування (кворум 48/95)</option>
+      </select>
+    </div>
+
+    <!-- Right: Mode Tabs + Offline Indicator + CSV -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <nav class="flex items-center bg-white/10 p-0.5 rounded-lg border border-white/15">
+        <button id="tab-list" onclick="app.switchView('list')"
+          class="px-2.5 sm:px-3 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="search" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Реєстрація</span>
+        </button>
+        <button id="tab-scan" onclick="app.switchView('scan')"
+          class="px-2.5 sm:px-3 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="scan-barcode" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Сканувати</span>
+        </button>
+        <button id="tab-analytics" onclick="app.switchView('analytics')"
+          class="px-2.5 sm:px-3 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Аналітика</span>
+        </button>
+      </nav>
+
+      <!-- Offline Save Status -->
+      <div id="save-indicator" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-[11px] font-medium">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>База локальна · Збережено</span>
+      </div>
+
+      <!-- Import / Export Modal Trigger -->
+      <button onclick="app.openSyncModal()" title="Імпорт / Експорт CSV"
+        class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold flex items-center gap-1.5 transition">
+        <i data-lucide="database" class="w-3.5 h-3.5"></i>
+        <span class="hidden lg:inline">CSV / Звіти</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN SPLIT-SCREEN LAYOUT ==================== -->
+  <div class="flex-1 flex overflow-hidden">
+
+    <!-- LEFT SIDEBAR (~300px, #F5F6F8, border-right #E0E2E7) -->
+    <aside id="left-sidebar" class="w-[290px] xl:w-[320px] min-w-[270px] bg-rrSide border-r border-rrBorder hidden md:flex flex-col overflow-y-auto">
+      <!-- Dynamically populated: either Live Stats OR Selected Participant Summary Card -->
+    </aside>
+
+    <!-- RIGHT MAIN CONTENT AREA (#FFFFFF) -->
+    <main id="main-content" class="flex-1 bg-white overflow-y-auto relative">
+      <!-- Dynamically rendered view: list | detail | scan | analytics -->
+    </main>
+  </div>
+
+  <!-- Hidden global input for USB/Bluetooth hardware barcode scanner emulation -->
+  <input id="hardware-scanner-input" type="text" autocomplete="off"
+    class="fixed -top-24 left-0 opacity-0 pointer-events-none" aria-hidden="true" />
+
+  <!-- ==================== MODALS & TOASTS ==================== -->
+  <!-- Toast / Scan Alert Banner -->
+  <div id="scan-alert-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs fade-in">
+    <div id="scan-alert-box" class="w-full max-w-lg rounded-2xl shadow-2xl border-4 p-6 text-center bg-white">
+      <div id="scan-alert-icon" class="w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4"></div>
+      <h2 id="scan-alert-title" class="text-2xl font-black uppercase tracking-tight mb-2"></h2>
+      <p id="scan-alert-msg" class="text-base font-medium text-slate-700 mb-6"></p>
+      <div class="flex justify-center gap-3">
+        <button onclick="app.closeScanAlert()" class="px-6 py-2.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-slate-800">Закрити</button>
+        <button id="scan-alert-open-btn" class="px-6 py-2.5 rounded-lg bg-rrBlue hover:bg-rrBlueHover font-bold text-white">Відкрити картку</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Small Notification Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-5 py-3 rounded-xl shadow-xl font-semibold text-sm text-white flex items-center gap-2 fade-in"></div>
+
+  <!-- Import / Export CSV Modal -->
+  <div id="sync-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 fade-in">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-rrBorder overflow-hidden">
+      <div class="bg-rrDark text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="arrow-left-right" class="w-5 h-5 text-sky-300"></i>
+          <h3 class="font-bold text-lg">Синхронізація, Імпорт та Експорт</h3>
+        </div>
+        <button onclick="app.closeSyncModal()" class="p-1 hover:bg-white/10 rounded"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-6 space-y-5">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <h4 class="font-bold text-sm text-slate-800 mb-1">Експорт поточної бази</h4>
+          <p class="text-xs text-slate-500 mb-3">Вивантажте оновлені дані з усіма відмітками часу чек-іну для зведення з кількох ноутбуків.</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="app.exportCSV()" class="px-4 py-2 rounded-lg bg-rrBlue hover:bg-rrBlueHover text-white text-sm font-semibold flex items-center gap-2">
+              <i data-lucide="download" class="w-4 h-4"></i> Завантажити CSV (Excel)
+            </button>
+            <button onclick="app.exportJSON()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold flex items-center gap-2">
+              <i data-lucide="file-json" class="w-4 h-4"></i> Завантажити JSON
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <h4 class="font-bold text-sm text-slate-800 mb-1">Імпорт із файлу CSV</h4>
+          <p class="text-xs text-slate-500 mb-3">Завантажте таблицю учасників у форматі <code>.csv</code> (підтримуються колонки: id, lastName, firstName, middleName, section, region, phone, docNumber, isMinor, escortId).</p>
+          <label class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">
+            <i data-lucide="upload" class="w-4 h-4"></i> Обрати файл CSV
+            <input type="file" accept=".csv" class="hidden" onchange="app.importCSV(event)" />
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+          <button onclick="app.resetDemoData()" class="text-xs font-semibold text-red-600 hover:underline flex items-center gap-1">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Скинути до стартових демо-даних
+          </button>
+          <button onclick="app.closeSyncModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-sm font-bold text-slate-800">Закрити</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Participant Modal -->
+  <div id="new-participant-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 fade-in">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-rrBorder overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-rrDark text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="font-bold text-lg flex items-center gap-2">
+          <i data-lucide="user-plus" class="w-5 h-5 text-sky-300"></i>
+          <span>Додати нового учасника на місці</span>
+        </h3>
+        <button onclick="app.closeNewModal()" class="p-1 hover:bg-white/10 rounded"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="new-participant-form" onsubmit="app.createParticipant(event)" class="p-6 overflow-y-auto space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Прізвище *</label>
+            <input name="lastName" required class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-base font-medium focus:ring-2 focus:ring-rrBlue outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Ім'я *</label>
+            <input name="firstName" required class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-base font-medium focus:ring-2 focus:ring-rrBlue outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">По батькові</label>
+            <input name="middleName" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-base font-medium focus:ring-2 focus:ring-rrBlue outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Категорія</label>
+            <select name="role" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-base bg-white focus:ring-2 focus:ring-rrBlue outline-none">
+              <option value="Делегат">Делегат</option>
+              <option value="Гість">Гість</option>
+              <option value="Спікер">Спікер</option>
+              <option value="VIP">VIP</option>
+              <option value="Організатор">Організатор</option>
+              <option value="Медіа">Медіа</option>
+              <option value="Волонтер">Волонтер</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Область / Місто</label>
+            <input name="region" placeholder="Київська обл." class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-base focus:ring-2 focus:ring-rrBlue outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Телефон</label>
+            <input name="phone" placeholder="+380..." class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-base focus:ring-2 focus:ring-rrBlue outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Секція</label>
+            <select name="section" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-base bg-white focus:ring-2 focus:ring-rrBlue outline-none">
+              <option>Молодіжна політика та самоврядування</option>
+              <option>Освіта, наука та інновації</option>
+              <option>Відбудова та економіка майбутнього</option>
+              <option>Цифровізація, ШІ та кібербезпека</option>
+              <option>Ветеранська політика та волонтерство</option>
+              <option>Культура, медіа та комунікації</option>
+              <option>Міжнародна адвокація та євроінтеграція</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Серія / № документа</label>
+            <input name="docNumber" placeholder="001234567" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-base focus:ring-2 focus:ring-rrBlue outline-none" />
+          </div>
+        </div>
+
+        <div class="flex justify-between pt-4 border-t border-slate-200">
+          <button type="button" onclick="app.closeNewModal()" class="px-5 py-2.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-slate-800">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 rounded-lg bg-rrBlue hover:bg-rrBlueHover font-bold text-white shadow">Зберегти та присвоїти ID</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hidden clean print badge container -->
+  <div id="print-badge-area" class="hidden bg-white rounded-2xl overflow-hidden"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. SEED DATA (25 Delegates, 12 Escorts incl. E-009/D-0023 critical case, VIPs)
+     *************************************************************************/
+    const SECTIONS = [
+      'Молодіжна політика та самоврядування',
+      'Освіта, наука та інновації',
+      'Відбудова та економіка майбутнього',
+      'Цифровізація, ШІ та кібербезпека',
+      'Ветеранська політика та волонтерство',
+      'Культура, медіа та комунікації',
+      'Міжнародна адвокація та євроінтеграція'
+    ];
+
+    const ESCORTS_SEED = [
+      { id: 'E-001', fullName: 'Бондаренко Оксана Петрівна', docNumber: '004120111', phone: '+380671112201', relation: 'Мати', notaryConsent: 'Підтверджено', wardsIds: ['D-0001'] },
+      { id: 'E-002', fullName: 'Коваленко Сергій Іванович', docNumber: '004120112', phone: '+380671112202', relation: 'Батько', notaryConsent: 'Підтверджено', wardsIds: ['D-0004'] },
+      { id: 'E-003', fullName: 'Литвиненко Наталія Олегівна', docNumber: '004120113', phone: '+380671112203', relation: 'Куратор', notaryConsent: 'Підтверджено', wardsIds: ['D-0007'] },
+      { id: 'E-004', fullName: 'Мельник Андрій Васильович', docNumber: '004120114', phone: '+380671112204', relation: 'Опікун', notaryConsent: 'Підтверджено', wardsIds: ['D-0010'] },
+      { id: 'E-005', fullName: 'Олійник Тетяна Миколаївна', docNumber: '004120115', phone: '+380671112205', relation: 'Мати', notaryConsent: 'Підтверджено', wardsIds: ['D-0013'] },
+      { id: 'E-006', fullName: 'Савченко Віктор Павлович', docNumber: '004120116', phone: '+380671112206', relation: 'Куратор', notaryConsent: 'Підтверджено', wardsIds: ['D-0015'] },
+      { id: 'E-007', fullName: 'Ткаченко Ірина Юріївна', docNumber: '004120117', phone: '+380671112207', relation: 'Мати', notaryConsent: 'Підтверджено', wardsIds: ['D-0018'] },
+      { id: 'E-008', fullName: 'Федоренко Олег Степанович', docNumber: '004120118', phone: '+380671112208', relation: 'Батько', notaryConsent: 'Підтверджено', wardsIds: ['D-0020'] },
+      { id: 'E-009', fullName: 'Поліщук Дмитро Костянтинович', docNumber: '004120119', phone: '+380671112209', relation: 'Куратор', notaryConsent: 'Відсутні документи', wardsIds: ['D-0023'] },
+      { id: 'E-010', fullName: 'Грищенко Олена Борисівна', docNumber: '004120120', phone: '+380671112210', relation: 'Мати', notaryConsent: 'Підтверджено', wardsIds: ['D-0024'] },
+      { id: 'E-011', fullName: 'Захарченко Роман Ігорович', docNumber: '004120121', phone: '+380671112211', relation: 'Опікун', notaryConsent: 'Підтверджено', wardsIds: ['D-0025'] },
+      { id: 'E-012', fullName: 'Яременко Марія Олександрівна', docNumber: '004120122', phone: '+380671112212', relation: 'Куратор', notaryConsent: 'Підтверджено', wardsIds: ['D-0021'] }
+    ];
+
+    const PARTICIPANTS_SEED = [
+      { id: 'D-0001', lastName: 'Бондаренко', firstName: 'Богдана', middleName: 'Сергіївна', birthDate: '2010-03-14', age: 16, gender: 'Ж', docType: 'ID-картка', docNumber: '005812341', rnokpp: '4025012341', region: 'Київська обл.', city: 'Київ', organization: 'Молодіжна рада Києва', quota: 'Регіональна', section: SECTIONS[0], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000001', email: 'b.bondarenko@youth.ua', isMinor: true, escortId: 'E-001', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Прибув', checkinTime: '09:12', checkpoints: ['gate', 'registration'], carPlate: '' },
+      { id: 'D-0002', lastName: 'Авраменко', firstName: 'Артем', middleName: 'Ігорович', birthDate: '2003-07-22', age: 23, gender: 'Ч', docType: 'ID-картка', docNumber: '005812342', rnokpp: '3782012342', region: 'Львівська обл.', city: 'Львів', organization: 'Студентський парламент ЛНУ', quota: 'Організація', section: SECTIONS[1], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000002', email: 'a.avramenko@youth.ua', isMinor: false, escortId: '', specialNeeds: 'Вегетаріанське', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Прибув', checkinTime: '09:18', checkpoints: ['gate', 'registration', 'food'], carPlate: '' },
+      { id: 'D-0003', lastName: 'Василенко', firstName: 'Вікторія', middleName: 'Олегівна', birthDate: '2004-11-05', age: 22, gender: 'Ж', docType: 'ID-картка', docNumber: '005812343', rnokpp: '3829012343', region: 'Дніпропетровська обл.', city: 'Камʼянське', organization: 'Молодь Дніпропетровщини', quota: 'Регіональна', section: SECTIONS[2], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000003', email: 'v.vasylenko@youth.ua', isMinor: false, escortId: '', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Прибув', checkinTime: '09:25', checkpoints: ['gate', 'registration'], carPlate: '' },
+      { id: 'D-0004', lastName: 'Коваленко', firstName: 'Данило', middleName: 'Сергійович', birthDate: '2009-09-10', age: 17, gender: 'Ч', docType: 'ID-картка', docNumber: '005812344', rnokpp: '4006012344', region: 'Одеська обл.', city: 'Одеса', organization: 'Юні лідери Півдня', quota: 'Регіональна', section: SECTIONS[3], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000004', email: 'd.kovalenko@youth.ua', isMinor: true, escortId: 'E-002', specialNeeds: 'Безглютенове', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: '' },
+      { id: 'D-0005', lastName: 'Гаврилюк', firstName: 'Галина', middleName: 'Вікторівна', birthDate: '2001-02-19', age: 25, gender: 'Ж', docType: 'Паспорт-книжка', docNumber: 'СН445512', rnokpp: '3693012345', region: 'Вінницька обл.', city: 'Вінниця', organization: 'Фонд Розвитку Громад', quota: 'Спікер', section: SECTIONS[4], accessLevel: 'Повний', role: 'Спікер', phone: '+380501000005', email: 'g.havryliuk@youth.ua', isMinor: false, escortId: '', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Прибув', checkinTime: '08:55', checkpoints: ['gate', 'registration', 'section'], carPlate: '' },
+      { id: 'D-0006', lastName: 'Дмитренко', firstName: 'Денис', middleName: 'Андрійович', birthDate: '2002-05-30', age: 24, gender: 'Ч', docType: 'ID-картка', docNumber: '005812346', rnokpp: '3740012346', region: 'Харківська обл.', city: 'Харків', organization: 'Харківський Молодіжний Хаб', quota: 'Регіональна', section: SECTIONS[5], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000006', email: 'd.dmytrenko@youth.ua', isMinor: false, escortId: '', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Прибув', checkinTime: '09:34', checkpoints: ['gate', 'registration'], carPlate: '' },
+      { id: 'D-0007', lastName: 'Литвиненко', firstName: 'Єлизавета', middleName: 'Максимівна', birthDate: '2010-08-12', age: 16, gender: 'Ж', docType: 'ID-картка', docNumber: '005812347', rnokpp: '4040012347', region: 'Полтавська обл.', city: 'Полтава', organization: 'Шкільне самоврядування', quota: 'Регіональна', section: SECTIONS[0], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000007', email: 'e.lytvynenko@youth.ua', isMinor: true, escortId: 'E-003', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: '' },
+      { id: 'D-0008', lastName: 'Жук', firstName: 'Максим', middleName: 'Павлович', birthDate: '2000-12-01', age: 26, gender: 'Ч', docType: 'Закордонний', docNumber: 'FP789012', rnokpp: '3685012348', region: 'Волинська обл.', city: 'Луцьк', organization: 'Євроклуб Луцьк', quota: 'Запрошені', section: SECTIONS[6], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000008', email: 'm.zhuk@youth.ua', isMinor: false, escortId: '', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Прибув', checkinTime: '09:40', checkpoints: ['gate', 'registration'], carPlate: '' },
+      { id: 'D-0009', lastName: 'Задорожний', firstName: 'Назар', middleName: 'Богданович', birthDate: '2003-04-17', age: 23, gender: 'Ч', docType: 'ID-картка', docNumber: '005812349', rnokpp: '3772012349', region: 'Івано-Франківська обл.', city: 'Івано-Франківськ', organization: 'Прикарпатська Ініціатива', quota: 'Регіональна', section: SECTIONS[2], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000009', email: 'n.zadorozhnyi@youth.ua', isMinor: false, escortId: '', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: '' },
+      { id: 'D-0010', lastName: 'Мельник', firstName: 'Софія', middleName: 'Андріївна', birthDate: '2011-01-25', age: 15, gender: 'Ж', docType: 'ID-картка', docNumber: '005812350', rnokpp: '4056012350', region: 'Тернопільська обл.', city: 'Тернопіль', organization: 'Рада лідерів Тернополя', quota: 'Регіональна', section: SECTIONS[1], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000010', email: 's.melnyk@youth.ua', isMinor: true, escortId: 'E-004', specialNeeds: 'Лактозонепереносимість', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: '' },
+      { id: 'D-0011', lastName: 'Іванчук', firstName: 'Ігор', middleName: 'Романович', birthDate: '1999-06-08', age: 27, gender: 'Ч', docType: 'ID-картка', docNumber: '005812351', rnokpp: '3631012351', region: 'Рівненська обл.', city: 'Рівне', organization: 'Оргкомітет Конгресу', quota: 'Організація', section: SECTIONS[3], accessLevel: 'Адміністратор', role: 'Організатор', phone: '+380501000011', email: 'i.ivanchuk@youth.ua', isMinor: false, escortId: '', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Прибув', checkinTime: '08:05', checkpoints: ['gate', 'registration', 'food', 'section'], carPlate: '' },
+      { id: 'D-0012', lastName: 'Кравчук', firstName: 'Катерина', middleName: 'Юріївна', birthDate: '2004-03-29', age: 22, gender: 'Ж', docType: 'ID-картка', docNumber: '005812352', rnokpp: '3807012352', region: 'Черкаська обл.', city: 'Черкаси', organization: 'Медіа-центр «Слово»', quota: 'Запрошені', section: SECTIONS[5], accessLevel: 'Медіа', role: 'Медіа', phone: '+380501000012', email: 'k.kravchuk@youth.ua', isMinor: false, escortId: '', specialNeeds: 'Веганське', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Прибув', checkinTime: '09:02', checkpoints: ['gate', 'registration'], carPlate: '' },
+      { id: 'D-0013', lastName: 'Олійник', firstName: 'Олександр', middleName: 'Дмитрович', birthDate: '2009-12-14', age: 17, gender: 'Ч', docType: 'ID-картка', docNumber: '005812353', rnokpp: '4016012353', region: 'Житомирська обл.', city: 'Житомир', organization: 'Молодіжна платформа', quota: 'Регіональна', section: SECTIONS[4], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000013', email: 'o.oliinyk@youth.ua', isMinor: true, escortId: 'E-005', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: '' },
+      { id: 'D-0014', lastName: 'Павленко', firstName: 'Поліна', middleName: 'Віталіївна', birthDate: '2002-10-11', age: 24, gender: 'Ж', docType: 'ID-картка', docNumber: '005812354', rnokpp: '3754012354', region: 'Чернігівська обл.', city: 'Чернігів', organization: 'Відбудова Півночі', quota: 'Регіональна', section: SECTIONS[2], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000014', email: 'p.pavlenko@youth.ua', isMinor: false, escortId: '', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Прибув', checkinTime: '09:49', checkpoints: ['gate', 'registration'], carPlate: '' },
+      { id: 'D-0015', lastName: 'Савченко', firstName: 'Світлана', middleName: 'Вікторівна', birthDate: '2010-05-03', age: 16, gender: 'Ж', docType: 'ID-картка', docNumber: '005812355', rnokpp: '4030012355', region: 'Сумська обл.', city: 'Суми', organization: 'Молодь Сумщини', quota: 'Регіональна', section: SECTIONS[0], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000015', email: 's.savchenko@youth.ua', isMinor: true, escortId: 'E-006', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: '' },
+      { id: 'D-0016', lastName: 'Романюк', firstName: 'Руслан', middleName: 'Олексійович', birthDate: '2001-08-21', age: 25, gender: 'Ч', docType: 'ID-картка', docNumber: '005812356', rnokpp: '3712012356', region: 'Хмельницька обл.', city: 'Хмельницький', organization: 'Волонтерський штаб «Єдність»', quota: 'Організація', section: SECTIONS[4], accessLevel: 'Волонтер', role: 'Волонтер', phone: '+380501000016', email: 'r.romaniuk@youth.ua', isMinor: false, escortId: '', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Прибув', checkinTime: '08:20', checkpoints: ['gate', 'registration'], carPlate: '' },
+      { id: 'D-0017', lastName: 'Сидоренко', firstName: 'Станіслав', middleName: 'Миколайович', birthDate: '2003-01-16', age: 23, gender: 'Ч', docType: 'ID-картка', docNumber: '005812357', rnokpp: '3763012357', region: 'Миколаївська обл.', city: 'Миколаїв', organization: 'IT-кластер Південь', quota: 'Регіональна', section: SECTIONS[3], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000017', email: 's.sydorenko@youth.ua', isMinor: false, escortId: '', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: '' },
+      { id: 'D-0018', lastName: 'Ткаченко', firstName: 'Тарас', middleName: 'Юрійович', birthDate: '2010-02-28', age: 16, gender: 'Ч', docType: 'ID-картка', docNumber: '005812358', rnokpp: '4023012358', region: 'Запорізька обл.', city: 'Запоріжжя', organization: 'Молодіжний парламент', quota: 'Регіональна', section: SECTIONS[0], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000018', email: 't.tkachenko@youth.ua', isMinor: true, escortId: 'E-007', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Прибув', checkinTime: '09:55', checkpoints: ['gate', 'registration'], carPlate: '' },
+      { id: 'D-0019', lastName: 'Удовиченко', firstName: 'Уляна', middleName: 'Василівна', birthDate: '2004-07-04', age: 22, gender: 'Ж', docType: 'ID-картка', docNumber: '005812359', rnokpp: '3817012359', region: 'Кіровоградська обл.', city: 'Кропивницький', organization: 'Спілка студентів', quota: 'Регіональна', section: SECTIONS[1], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000019', email: 'u.udovychenko@youth.ua', isMinor: false, escortId: '', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: '' },
+      { id: 'D-0020', lastName: 'Федоренко', firstName: 'Федір', middleName: 'Олегович', birthDate: '2009-10-30', age: 17, gender: 'Ч', docType: 'ID-картка', docNumber: '005812360', rnokpp: '4011012360', region: 'Закарпатська обл.', city: 'Ужгород', organization: 'Карпатська Ліга', quota: 'Регіональна', section: SECTIONS[6], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000020', email: 'f.fedorenko@youth.ua', isMinor: true, escortId: 'E-008', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: '' },
+      { id: 'D-0021', lastName: 'Харченко', firstName: 'Христина', middleName: 'Ігорівна', birthDate: '2010-11-19', age: 16, gender: 'Ж', docType: 'ID-картка', docNumber: '005812361', rnokpp: '4049012361', region: 'Чернівецька обл.', city: 'Чернівці', organization: 'Буковинські лідери', quota: 'Регіональна', section: SECTIONS[5], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000021', email: 'k.kharchenko@youth.ua', isMinor: true, escortId: 'E-012', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: '' },
+      { id: 'D-0022', lastName: 'Цимбалюк', firstName: 'Юрій', middleName: 'Володимирович', birthDate: '2002-04-02', age: 24, gender: 'Ч', docType: 'ID-картка', docNumber: '005812362', rnokpp: '3735012362', region: 'Київська обл.', city: 'Біла Церква', organization: 'Київщина Молода', quota: 'Регіональна', section: SECTIONS[2], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000022', email: 'y.tsymbaliuk@youth.ua', isMinor: false, escortId: '', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Прибув', checkinTime: '09:58', checkpoints: ['gate', 'registration'], carPlate: '' },
+      /* CRITICAL CASE: D-0023 / E-009 (Missing notary consent -> MUST BLOCK check-in) */
+      { id: 'D-0023', lastName: 'Шевчук', firstName: 'Іван', middleName: 'Іванович', birthDate: '2010-06-15', age: 16, gender: 'Ч', docType: 'ID-картка', docNumber: '005812363', rnokpp: '4034012363', region: 'Житомирська обл.', city: 'Бердичів', organization: 'Шкільний актив', quota: 'Регіональна', section: SECTIONS[0], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000023', email: 'i.shevchuk@youth.ua', isMinor: true, escortId: 'E-009', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Помилка документів', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: '' },
+      { id: 'D-0024', lastName: 'Грищенко', firstName: 'Анастасія', middleName: 'Олегівна', birthDate: '2011-02-09', age: 15, gender: 'Ж', docType: 'ID-картка', docNumber: '005812364', rnokpp: '4058012364', region: 'Херсонська обл.', city: 'Херсон', organization: 'Незламна Молодь', quota: 'Регіональна', section: SECTIONS[4], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000024', email: 'a.hryshchenko@youth.ua', isMinor: true, escortId: 'E-010', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: '' },
+      { id: 'D-0025', lastName: 'Яковенко', firstName: 'Євген', middleName: 'Сергійович', birthDate: '2009-11-23', age: 17, gender: 'Ч', docType: 'ID-картка', docNumber: '005812365', rnokpp: '4013012365', region: 'м. Київ', city: 'Київ', organization: 'Столична Ліга', quota: 'Регіональна', section: SECTIONS[6], accessLevel: 'Повний', role: 'Делегат', phone: '+380501000025', email: 'e.yakovenko@youth.ua', isMinor: true, escortId: 'E-011', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: '' },
+
+      /* VIP Guests with vehicle plates for gate checkpoint */
+      { id: 'V-001', lastName: 'Гончаренко', firstName: 'Олексій', middleName: 'Валерійович', birthDate: '1985-04-12', age: 41, gender: 'Ч', docType: 'ID-картка', docNumber: 'VIP000101', rnokpp: '', region: 'м. Київ', city: 'Київ', organization: 'Народний депутат України', quota: 'Запрошені', section: 'Загальний протокол', accessLevel: 'VIP', role: 'VIP', phone: '+380441110001', email: '', isMinor: false, escortId: '', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: 'AA 0001 BP' },
+      { id: 'V-002', lastName: 'Кравець', firstName: 'Ірина', middleName: 'Володимирівна', birthDate: '1988-09-03', age: 38, gender: 'Ж', docType: 'ID-картка', docNumber: 'VIP000102', rnokpp: '', region: 'м. Київ', city: 'Київ', organization: 'Заступниця Міністра молоді та спорту', quota: 'Запрошені', section: 'Молодіжна політика та самоврядування', accessLevel: 'VIP', role: 'VIP', phone: '+380441110002', email: '', isMinor: false, escortId: '', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Прибув', checkinTime: '08:45', checkpoints: ['gate', 'registration'], carPlate: 'KA 7788 XX' },
+      { id: 'V-003', lastName: 'Стефанчук', firstName: 'Марко', middleName: 'Петрович', birthDate: '1982-12-20', age: 44, gender: 'Ч', docType: 'Закордонний', docNumber: 'VIP000103', rnokpp: '', region: 'Міжнародний', city: 'Брюссель', organization: 'Радник представництва ЄС в Україні', quota: 'Запрошені', section: 'Міжнародна адвокація та євроінтеграція', accessLevel: 'VIP', role: 'VIP', phone: '+380441110003', email: '', isMinor: false, escortId: '', specialNeeds: 'Вегетаріанське', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: 'D 042 119' },
+      { id: 'V-004', lastName: 'Довженко', firstName: 'Ольга', middleName: 'Сергіївна', birthDate: '1991-06-18', age: 35, gender: 'Ж', docType: 'ID-картка', docNumber: 'VIP000104', rnokpp: '', region: 'м. Київ', city: 'Київ', organization: 'Директорка Українського молодіжного фонду', quota: 'Запрошені', section: 'Відбудова та економіка майбутнього', accessLevel: 'VIP', role: 'Гість', phone: '+380441110004', email: '', isMinor: false, escortId: '', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: 'Піший прохід' }
+    ];
+
+    const ALPHABET = ['УСІ', 'А', 'Б', 'В', 'Г', 'Д', 'Е', 'Є', 'Ж', 'З', 'І', 'Ї', 'К', 'Л', 'М', 'Н', 'О', 'П', 'Р', 'С', 'Т', 'У', 'Ф', 'Х', 'Ц', 'Ч', 'Ш', 'Щ', 'Ю', 'Я'];
+
+    const CHECKPOINT_LABELS = {
+      gate: '1. КПП / Вхід',
+      registration: '2. Реєстрація (бейдж)',
+      food: '3. Харчування',
+      section: '4. Секційна зала',
+      voting: '5. Голосування QR'
+    };
+
+    const STORAGE_KEY = 'congress_os_2027_db_v1';
+
+    /*************************************************************************
+     * 2. AUDIO FEEDBACK (Tone.js)
+     *************************************************************************/
+    const sound = {
+      synth: null,
+      init() {
+        if (!this.synth && window.Tone) {
+          this.synth = new Tone.Synth().toDestination();
+        }
+      },
+      async ok() {
+        try {
+          this.init();
+          if (window.Tone && Tone.context.state !== 'running') await Tone.start();
+          this.synth?.triggerAttackRelease('C6', '0.12');
+          setTimeout(() => this.synth?.triggerAttackRelease('E6', '0.15'), 100);
+        } catch (e) {}
+      },
+      async error() {
+        try {
+          this.init();
+          if (window.Tone && Tone.context.state !== 'running') await Tone.start();
+          this.synth?.triggerAttackRelease('A3', '0.2');
+          setTimeout(() => this.synth?.triggerAttackRelease('F3', '0.3'), 180);
+        } catch (e) {}
+      }
+    };
+
+    /*************************************************************************
+     * 3. MAIN APPLICATION CONTROLLER
+     *************************************************************************/
+    const app = {
+      participants: [],
+      escorts: [],
+      view: 'list', // 'list' | 'detail' | 'scan' | 'analytics'
+      selectedId: null,
+      searchQuery: '',
+      activeLetter: 'УСІ',
+      activeCheckpoint: 'registration',
+      html5QrScanner: null,
+
+      init() {
+        this.loadDB();
+        this.bindHardwareScanner();
+        this.render();
+      },
+
+      loadDB() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            this.participants = parsed.participants || structuredClone(PARTICIPANTS_SEED);
+            this.escorts = parsed.escorts || structuredClone(ESCORTS_SEED);
+          } else {
+            this.participants = structuredClone(PARTICIPANTS_SEED);
+            this.escorts = structuredClone(ESCORTS_SEED);
+            this.saveDB();
+          }
+        } catch (e) {
+          this.participants = structuredClone(PARTICIPANTS_SEED);
+          this.escorts = structuredClone(ESCORTS_SEED);
+        }
+      },
+
+      saveDB() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            participants: this.participants,
+            escorts: this.escorts,
+            updatedAt: new Date().toISOString()
+          }));
+          const ind = document.getElementById('save-indicator');
+          if (ind) {
+            ind.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Збережено · ${this.nowTime()}</span>`;
+          }
+        } catch (e) {
+          this.toast('Помилка локального збереження', 'error');
+        }
+      },
+
+      nowTime() {
+        return new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+      },
+
+      getEscort(escortId) {
+        return this.escorts.find(e => e.id === escortId) || null;
+      },
+
+      isBlocked(p) {
+        if (p.verificationStatus !== 'Верифіковано') return { blocked: true, reason: 'Документ учасника не верифіковано!' };
+        if (p.isMinor) {
+          const escort = this.getEscort(p.escortId);
+          if (!escort || escort.notaryConsent !== 'Підтверджено') {
+            return {
+              blocked: true,
+              reason: `ВІДСУТНЯ НОТАРІАЛЬНА ЗГОДА СУПРОВОДУ (${escort ? `${escort.id} ${escort.fullName}` : 'не призначено'})`
+            };
+          }
+        }
+        return { blocked: false, reason: '' };
+      },
+
+      changeCheckpoint(val) {
+        this.activeCheckpoint = val;
+        this.toast(`Активна точка: ${CHECKPOINT_LABELS[val]}`, 'info');
+        this.renderSidebar();
+      },
+
+      switchView(viewName) {
+        if (this.view === 'scan' && viewName !== 'scan') {
+          this.stopCameraScanner();
+        }
+        this.view = viewName;
+        if (viewName !== 'detail') this.selectedId = null;
+        this.render();
+      },
+
+      openParticipant(id) {
+        this.selectedId = id;
+        this.view = 'detail';
+        this.render();
+      },
+
+      /***************** HARDWARE BARCODE SCANNER (KEYBOARD EMULATION) *****************/
+      bindHardwareScanner() {
+        let buffer = '';
+        let lastKeyTime = Date.now();
+        document.addEventListener('keydown', (e) => {
+          // Ignore when typing inside form inputs
+          const tag = document.activeElement?.tagName;
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+          const now = Date.now();
+          if (now - lastKeyTime > 120) buffer = '';
+          lastKeyTime = now;
+
+          if (e.key === 'Enter' && buffer.length >= 3) {
+            e.preventDefault();
+            this.handleScanCode(buffer.trim().toUpperCase());
+            buffer = '';
+          } else if (e.key.length === 1) {
+            buffer += e.key;
+          }
+        });
+      },
+
+      handleScanCode(rawCode) {
+        const code = rawCode.trim().toUpperCase();
+        const p = this.participants.find(x => x.id.toUpperCase() === code || (x.carPlate && x.carPlate.replace(/\s/g, '').toUpperCase() === code.replace(/\s/g, '')));
+        if (!p) {
+          sound.error();
+          this.showScanAlert('error', 'УЧАСНИКА НЕ ЗНАЙДЕНО', `Код "${code}" відсутній у локальній базі Конгресу.`, null);
+          return;
+        }
+
+        const check = this.isBlocked(p);
+        if (check.blocked) {
+          sound.error();
+          this.showScanAlert(
+            'error',
+            'УВАГА! ДОСТУП ЗАБЛОКОВАНО',
+            `${p.lastName} ${p.firstName} (${p.id}) — ${check.reason}`,
+            p.id
+          );
+          return;
+        }
+
+        // Record check-in
+        const t = this.nowTime();
+        p.checkinStatus = 'Прибув';
+        if (!p.checkinTime) p.checkinTime = t;
+        if (!p.checkpoints.includes(this.activeCheckpoint)) {
+          p.checkpoints.push(this.activeCheckpoint);
+        }
+        this.saveDB();
+        sound.ok();
+
+        this.showScanAlert(
+          'ok',
+          `ДОЗВОЛЕНО · ${t}`,
+          `${p.lastName} ${p.firstName} (${p.id}) — ${p.role}. Точку «${CHECKPOINT_LABELS[this.activeCheckpoint]}» зафіксовано.`,
+          p.id
+        );
+        this.renderSidebar();
+      },
+
+      showScanAlert(type, title, msg, participantId) {
+        const overlay = document.getElementById('scan-alert-overlay');
+        const box = document.getElementById('scan-alert-box');
+        const icon = document.getElementById('scan-alert-icon');
+        const titleEl = document.getElementById('scan-alert-title');
+        const msgEl = document.getElementById('scan-alert-msg');
+        const openBtn = document.getElementById('scan-alert-open-btn');
+
+        overlay.classList.remove('hidden');
+        if (type === 'ok') {
+          box.className = 'w-full max-w-lg rounded-2xl shadow-2xl border-4 border-emerald-500 p-6 text-center bg-emerald-50';
+          icon.className = 'w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4 bg-emerald-500 text-white';
+          icon.innerHTML = `<i data-lucide="check-circle-2" class="w-10 h-10"></i>`;
+          titleEl.className = 'text-2xl font-black uppercase tracking-tight mb-2 text-emerald-700';
+        } else {
+          box.className = 'w-full max-w-lg rounded-2xl shadow-2xl border-4 border-red-600 p-6 text-center bg-red-50';
+          icon.className = 'w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4 bg-red-600 text-white';
+          icon.innerHTML = `<i data-lucide="alert-triangle" class="w-10 h-10"></i>`;
+          titleEl.className = 'text-2xl font-black uppercase tracking-tight mb-2 text-red-700';
+        }
+        titleEl.textContent = title;
+        msgEl.textContent = msg;
+        if (participantId) {
+          openBtn.classList.remove('hidden');
+          openBtn.onclick = () => {
+            this.closeScanAlert();
+            this.openParticipant(participantId);
+          };
+        } else {
+          openBtn.classList.add('hidden');
+        }
+        lucide.createIcons();
+      },
+
+      closeScanAlert() {
+        document.getElementById('scan-alert-overlay').classList.add('hidden');
+      },
+
+      /***************** CAMERA SCANNER (html5-qrcode) *****************/
+      startCameraScanner() {
+        const container = document.getElementById('qr-reader');
+        if (!container || !window.Html5Qrcode) return;
+        this.stopCameraScanner();
+        this.html5QrScanner = new Html5Qrcode('qr-reader');
+        this.html5QrScanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 250, height: 180 } },
+          (decodedText) => {
+            this.handleScanCode(decodedText);
+          },
+          () => {}
+        ).catch(() => {
+          this.toast('Камера недоступна — використайте USB-сканер або ручний ввід ID', 'warn');
+        });
+      },
+
+      stopCameraScanner() {
+        if (this.html5QrScanner) {
+          this.html5QrScanner.stop().then(() => {
+            this.html5QrScanner.clear();
+          }).catch(() => {});
+          this.html5QrScanner = null;
+        }
+      },
+
+      /***************** RENDERING *****************/
+      render() {
+        this.updateTabs();
+        this.renderSidebar();
+        const main = document.getElementById('main-content');
+        if (this.view === 'list') main.innerHTML = this.templateList();
+        else if (this.view === 'detail') {
+          main.innerHTML = this.templateDetail();
+          this.renderBadgeCodes();
+        }
+        else if (this.view === 'scan') {
+          main.innerHTML = this.templateScan();
+          setTimeout(() => document.getElementById('manual-scan-input')?.focus(), 100);
+        }
+        else if (this.view === 'analytics') main.innerHTML = this.templateAnalytics();
+        lucide.createIcons();
+      },
+
+      updateTabs() {
+        ['list', 'scan', 'analytics'].forEach(t => {
+          const btn = document.getElementById(`tab-${t}`);
+          if (!btn) return;
+          const active = (this.view === t) || (t === 'list' && this.view === 'detail');
+          btn.className = active
+            ? 'px-2.5 sm:px-3 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 bg-rrBlue text-white shadow'
+            : 'px-2.5 sm:px-3 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 text-sky-100 hover:bg-white/10';
+        });
+      },
+
+      renderSidebar() {
+        const sb = document.getElementById('left-sidebar');
+        if (this.view === 'detail' && this.selectedId) {
+          const p = this.participants.find(x => x.id === this.selectedId);
+          if (p) {
+            const escort = p.isMinor ? this.getEscort(p.escortId) : null;
+            const check = this.isBlocked(p);
+            sb.innerHTML = `
+              <div class="p-5 space-y-5">
+                <div class="pb-4 border-b border-rrBorder">
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-500">ID учасника</div>
+                  <div class="text-4xl font-black text-rrDark tracking-tight mt-0.5">${p.id}</div>
+                  <div class="mt-2 inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-rrBlue/10 text-rrBlue">
+                    ${p.role}
+                  </div>
+                </div>
+
+                <div class="pb-4 border-b border-rrBorder">
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Секція</div>
+                  <div class="text-sm font-bold text-slate-900 mt-1 leading-snug">${p.section}</div>
+                </div>
+
+                <div class="pb-4 border-b border-rrBorder">
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Статус доступу</div>
+                  ${check.blocked
+                    ? `<div class="p-2.5 rounded-lg bg-red-100 border border-red-300 text-red-800 text-xs font-bold flex items-center gap-2"><i data-lucide="x-circle" class="w-4 h-4 shrink-0"></i> ЗАБЛОКОВАНО</div>`
+                    : `<div class="p-2.5 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-bold flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 shrink-0"></i> ДОСТУП ДОЗВОЛЕНО</div>`
+                  }
+                  <div class="mt-2 text-xs text-slate-600 font-medium">
+                    Чек-ін: <strong>${p.checkinStatus}${p.checkinTime ? ` (${p.checkinTime})` : ''}</strong>
+                  </div>
+                </div>
+
+                ${p.isMinor ? `
+                  <div class="p-3.5 rounded-xl border-2 ${escort && escort.notaryConsent === 'Підтверджено' ? 'bg-amber-50 border-amber-400 text-amber-950' : 'bg-red-50 border-red-500 text-red-900'}">
+                    <div class="text-xs font-black uppercase flex items-center gap-1.5 mb-1.5">
+                      <i data-lucide="alert-triangle" class="w-4 h-4"></i> НЕПОВНОЛІТНІЙ (${p.age} р.)
+                    </div>
+                    <div class="text-xs leading-relaxed">
+                      <div><strong>Супроводжуючий:</strong> ${escort ? `${escort.id} · ${escort.fullName}` : 'НЕ ПРИЗНАЧЕНО'}</div>
+                      <div class="mt-1"><strong>Згода:</strong> <span class="font-black ${escort && escort.notaryConsent === 'Підтверджено' ? 'text-emerald-700' : 'text-red-700 underline'}">${escort ? escort.notaryConsent : 'Відсутня'}</span></div>
+                    </div>
+                  </div>
+                ` : ''}
+
+                <button onclick="app.switchView('list')" class="w-full py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-sm font-bold text-slate-700 flex items-center justify-center gap-2">
+                  <i data-lucide="arrow-left" class="w-4 h-4"></i> До списку учасників
+                </button>
+              </div>
+            `;
+            lucide.createIcons();
+            return;
+          }
+        }
+
+        // Default Live Stats Sidebar
+        const total = this.participants.length;
+        const checkedIn = this.participants.filter(p => p.checkinStatus === 'Прибув').length;
+        const pending = total - checkedIn;
+        const minorsAlert = this.participants.filter(p => p.isMinor && this.isBlocked(p).blocked).length;
+        const delegatesArrived = this.participants.filter(p => p.role === 'Делегат' && p.checkinStatus === 'Прибув').length;
+
+        sb.innerHTML = `
+          <div class="p-5 space-y-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Статистика в реальному часі</div>
+
+            <div class="bg-white rounded-xl p-4 border border-rrBorder shadow-xs">
+              <div class="text-xs text-slate-500 font-semibold">Всього в базі</div>
+              <div class="text-3xl font-black text-rrDark mt-1">${total}</div>
+            </div>
+
+            <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-200">
+              <div class="text-xs text-emerald-700 font-semibold">Пройшли Check-in</div>
+              <div class="text-3xl font-black text-emerald-700 mt-1">${checkedIn}</div>
+              <div class="w-full bg-emerald-200 rounded-full h-2 mt-2">
+                <div class="bg-emerald-600 h-2 rounded-full" style="width:${total ? Math.round((checkedIn / total) * 100) : 0}%"></div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-4 border border-rrBorder">
+              <div class="text-xs text-slate-500 font-semibold">Очікуються</div>
+              <div class="text-3xl font-black text-slate-700 mt-1">${pending}</div>
+            </div>
+
+            <div class="${minorsAlert > 0 ? 'bg-red-50 border-red-300' : 'bg-white border-rrBorder'} rounded-xl p-4 border">
+              <div class="text-xs ${minorsAlert > 0 ? 'text-red-700' : 'text-slate-500'} font-bold flex items-center gap-1">
+                ${minorsAlert > 0 ? '<i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>' : ''} Неповнолітні без згоди
+              </div>
+              <div class="text-3xl font-black ${minorsAlert > 0 ? 'text-red-600' : 'text-slate-700'} mt-1">${minorsAlert}</div>
+              ${minorsAlert > 0 ? `<button onclick="app.openParticipant('D-0023')" class="mt-2 text-xs font-bold text-red-700 underline">Перевірити D-0023 →</button>` : ''}
+            </div>
+
+            <div class="bg-rrDark text-white rounded-xl p-4">
+              <div class="text-[11px] uppercase tracking-wider text-sky-200 font-semibold">Кворум для голосування</div>
+              <div class="text-2xl font-black mt-1">${delegatesArrived} / 48</div>
+              <div class="text-[11px] text-sky-200/80 mt-0.5">Необхідно із 95 делегатів</div>
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+      },
+
+      /***************** VIEW 1: SEARCH & ALPHABETICAL LIST *****************/
+      templateList() {
+        const q = this.searchQuery.trim().toLowerCase();
+        let filtered = [...this.participants].sort((a, b) => a.lastName.localeCompare(b.lastName, 'uk'));
+
+        if (this.activeLetter !== 'УСІ') {
+          filtered = filtered.filter(p => p.lastName.toUpperCase().startsWith(this.activeLetter));
+        }
+        if (q) {
+          filtered = filtered.filter(p =>
+            `${p.lastName} ${p.firstName} ${p.middleName}`.toLowerCase().includes(q) ||
+            p.id.toLowerCase().includes(q) ||
+            (p.phone || '').toLowerCase().includes(q) ||
+            (p.region || '').toLowerCase().includes(q) ||
+            (p.carPlate || '').toLowerCase().includes(q)
+          );
+        }
+
+        return `
+          <div class="p-4 sm:p-8 max-w-6xl mx-auto">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Пошук та чек-ін на вході</h2>
+                <p class="text-sm text-slate-500 mt-0.5">Оберіть учасника зі списку або відскануйте штрих-код бейджа</p>
+              </div>
+              <button onclick="app.openNewModal()" class="px-4 py-2.5 rounded-lg bg-rrBlue hover:bg-rrBlueHover text-white font-bold text-sm flex items-center gap-2 shadow">
+                <i data-lucide="user-plus" class="w-4 h-4"></i> + Новий учасник
+              </button>
+            </div>
+
+            <!-- Big Search Bar -->
+            <div class="relative mb-4">
+              <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+              <input id="main-search-input" type="text" value="${this.searchQuery}"
+                oninput="app.onSearch(this.value)"
+                placeholder="Пошук за прізвищем, ID (D-0018), телефоном, областю або номером авто..."
+                class="w-full pl-12 pr-10 py-4 text-lg font-medium border-2 border-slate-300 rounded-xl focus:border-rrBlue focus:ring-4 focus:ring-rrBlue/10 outline-none transition" />
+              ${this.searchQuery ? `<button onclick="app.onSearch('')" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>` : ''}
+            </div>
+
+            <!-- Alphabetical Navigator -->
+            <div class="flex flex-wrap gap-1 mb-5 pb-3 border-b border-rrBorder">
+              ${ALPHABET.map(letter => `
+                <button onclick="app.setLetter('${letter}')"
+                  class="px-2.5 py-1.5 rounded-md text-xs font-bold transition ${this.activeLetter === letter ? 'bg-rrDark text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                  ${letter}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Table -->
+            <div class="bg-white border border-rrBorder rounded-xl overflow-hidden shadow-xs">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-rrSide border-b border-rrBorder text-[11px] uppercase tracking-wider text-slate-500 font-bold">
+                    <tr>
+                      <th class="px-4 py-3">Учасник / ПІБ</th>
+                      <th class="px-3 py-3">ID</th>
+                      <th class="px-3 py-3 hidden lg:table-cell">Категорія / Секція</th>
+                      <th class="px-3 py-3">Верифікація</th>
+                      <th class="px-4 py-3 text-right">Статус чек-іну</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-sm">
+                    ${filtered.length === 0 ? `
+                      <tr><td colspan="5" class="px-4 py-10 text-center text-slate-400 font-medium">Нікого не знайдено за вашим запитом</td></tr>
+                    ` : filtered.map(p => {
+                      const blocked = this.isBlocked(p).blocked;
+                      return `
+                        <tr onclick="app.openParticipant('${p.id}')" class="hover:bg-blue-50/70 cursor-pointer transition">
+                          <td class="px-4 py-3.5">
+                            <div class="font-bold text-slate-900 text-base flex flex-wrap items-center gap-2">
+                              <span>${p.lastName} ${p.firstName} ${p.middleName}</span>
+                              ${p.isMinor ? `<span class="px-2 py-0.5 rounded text-[10px] font-black uppercase ${blocked ? 'bg-red-100 text-red-700 border border-red-300' : 'bg-amber-100 text-amber-800'}">⚠ ${p.age} р.</span>` : ''}
+                            </div>
+                            <div class="text-xs text-slate-500 mt-0.5">
+                              ${p.region}${p.carPlate ? ` · 🚗 <strong>${p.carPlate}</strong>` : ''}
+                            </div>
+                          </td>
+                          <td class="px-3 py-3.5 font-mono font-bold text-rrDark">${p.id}</td>
+                          <td class="px-3 py-3.5 hidden lg:table-cell">
+                            <div class="text-xs font-bold text-slate-700">${p.role}</div>
+                            <div class="text-xs text-slate-500 truncate max-w-[260px]">${p.section}</div>
+                          </td>
+                          <td class="px-3 py-3.5">
+                            ${blocked
+                              ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700">Помилка / Згода</span>`
+                              : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Верифіковано</span>`
+                            }
+                          </td>
+                          <td class="px-4 py-3.5 text-right">
+                            ${p.checkinStatus === 'Прибув'
+                              ? `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rrBlue text-white">Прибув · ${p.checkinTime}</span>`
+                              : `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Очікується</span>`
+                            }
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      onSearch(val) {
+        this.searchQuery = val;
+        const main = document.getElementById('main-content');
+        main.innerHTML = this.templateList();
+        const input = document.getElementById('main-search-input');
+        if (input) {
+          input.focus();
+          input.setSelectionRange(val.length, val.length);
+        }
+        lucide.createIcons();
+      },
+
+      setLetter(letter) {
+        this.activeLetter = letter;
+        this.render();
+      },
+
+      /***************** VIEW 2: DETAIL CHECK & BADGE GENERATOR *****************/
+      templateDetail() {
+        const p = this.participants.find(x => x.id === this.selectedId);
+        if (!p) return this.templateList();
+        const check = this.isBlocked(p);
+        const roleClassMap = {
+          'Делегат': 'badge-role-delegate',
+          'Спікер': 'badge-role-speaker',
+          'VIP': 'badge-role-vip',
+          'Організатор': 'badge-role-org',
+          'Волонтер': 'badge-role-volunteer',
+          'Медіа': 'badge-role-media',
+          'Гість': 'badge-role-guest'
+        };
+        const badgeGradient = roleClassMap[p.role] || 'badge-role-delegate';
+
+        return `
+          <div class="p-4 sm:p-8 max-w-6xl mx-auto">
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-1">Перевірка даних учасника</h2>
+            <p class="text-sm text-slate-500 mb-6">Перевірте паспортні дані перед видачею бейджа та підтвердіть вхід</p>
+
+            ${check.blocked ? `
+              <div class="mb-6 p-4 rounded-xl bg-red-50 border-2 border-red-500 text-red-900 flex items-start gap-3">
+                <i data-lucide="alert-octagon" class="w-6 h-6 text-red-600 shrink-0 mt-0.5"></i>
+                <div>
+                  <div class="font-black text-base uppercase">Блокування реєстрації!</div>
+                  <div class="text-sm font-medium mt-0.5">${check.reason}</div>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+              <!-- Form Column -->
+              <form id="detail-form" onsubmit="app.finishCheckin(event, '${p.id}')" class="xl:col-span-7 space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Прізвище</label>
+                    <input name="lastName" value="${p.lastName}" class="w-full px-4 py-3 text-lg font-semibold border border-slate-300 rounded-lg focus:border-rrBlue outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Ім'я</label>
+                    <input name="firstName" value="${p.firstName}" class="w-full px-4 py-3 text-lg font-semibold border border-slate-300 rounded-lg focus:border-rrBlue outline-none" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">По батькові</label>
+                    <input name="middleName" value="${p.middleName}" class="w-full px-4 py-3 text-lg font-medium border border-slate-300 rounded-lg focus:border-rrBlue outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Дата народження</label>
+                    <input name="birthDate" type="date" value="${p.birthDate}" class="w-full px-4 py-3 text-lg font-medium border border-slate-300 rounded-lg focus:border-rrBlue outline-none" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Серія / № документа</label>
+                    <input name="docNumber" value="${p.docNumber}" class="w-full px-4 py-3 text-lg font-mono font-semibold border border-slate-300 rounded-lg focus:border-rrBlue outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Категорія / Бейдж</label>
+                    <select name="role" class="w-full px-4 py-3 text-lg font-semibold border border-slate-300 rounded-lg bg-white focus:border-rrBlue outline-none">
+                      ${['Делегат', 'Спікер', 'VIP', 'Організатор', 'Волонтер', 'Медіа', 'Гість'].map(r => `<option value="${r}" ${p.role === r ? 'selected' : ''}>${r}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Секція Конгресу</label>
+                  <select name="section" class="w-full px-4 py-3 text-base font-medium border border-slate-300 rounded-lg bg-white focus:border-rrBlue outline-none">
+                    ${SECTIONS.map(s => `<option value="${s}" ${p.section === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    ${!SECTIONS.includes(p.section) ? `<option value="${p.section}" selected>${p.section}</option>` : ''}
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Особливі потреби (харчування)</label>
+                    <input name="specialNeeds" value="${p.specialNeeds || 'Немає'}" class="w-full px-4 py-3 text-base border border-slate-300 rounded-lg focus:border-rrBlue outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Верифікація документів</label>
+                    <select name="verificationStatus" class="w-full px-4 py-3 text-base font-semibold border border-slate-300 rounded-lg bg-white focus:border-rrBlue outline-none">
+                      <option value="Верифіковано" ${p.verificationStatus === 'Верифіковано' ? 'selected' : ''}>Верифіковано</option>
+                      <option value="Помилка документів" ${p.verificationStatus !== 'Верифіковано' ? 'selected' : ''}>Помилка документів</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Action Buttons (Race Result style: Cancel left, Finish right) -->
+                <div class="flex items-center justify-between pt-6 border-t border-rrBorder">
+                  <button type="button" onclick="app.switchView('list')"
+                    class="px-7 py-3.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-base transition">
+                    Cancel
+                  </button>
+                  <button type="submit"
+                    class="px-8 py-3.5 rounded-lg bg-rrBlue hover:bg-rrBlueHover text-white font-bold text-base shadow-lg transition flex items-center gap-2">
+                    <i data-lucide="check-circle" class="w-5 h-5"></i>
+                    Finish / Підтвердити вхід
+                  </button>
+                </div>
+              </form>
+
+              <!-- Live Badge Preview Column -->
+              <div class="xl:col-span-5 flex flex-col items-center">
+                <div id="badge-preview-card" class="w-full max-w-[320px] rounded-2xl overflow-hidden shadow-2xl border border-slate-200 bg-white">
+                  <div class="${badgeGradient} text-white px-5 py-4 text-center">
+                    <div class="text-[10px] font-bold tracking-[0.2em] uppercase opacity-90">КОНГРЕС МОЛОДИХ ЛІДЕРІВ – 2027</div>
+                    <div class="mt-2 inline-block px-3 py-0.5 rounded-full bg-white/20 text-xs font-black uppercase tracking-wider">
+                      ${p.role}
+                    </div>
+                  </div>
+                  <div class="p-5 text-center">
+                    <div class="text-2xl font-black text-slate-900 leading-tight">${p.lastName}</div>
+                    <div class="text-lg font-bold text-slate-700">${p.firstName}</div>
+                    <div class="text-xs font-semibold text-slate-500 mt-2">${p.region}</div>
+                    <div class="text-[11px] font-medium text-rrBlue mt-1 px-2">${p.section}</div>
+
+                    <!-- QR Code -->
+                    <div class="flex justify-center my-4">
+                      <div id="badge-qr" class="p-2 border border-slate-200 rounded-lg bg-white"></div>
+                    </div>
+
+                    <!-- Linear Barcode (Code128) -->
+                    <div class="flex justify-center">
+                      <svg id="badge-barcode"></svg>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex gap-2 mt-4 w-full max-w-[320px]">
+                  <button onclick="app.printBadge()" class="flex-1 py-2.5 rounded-lg bg-rrDark hover:bg-rrNavy text-white text-sm font-bold flex items-center justify-center gap-2 shadow">
+                    <i data-lucide="printer" class="w-4 h-4"></i> Друкувати бейдж
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      renderBadgeCodes() {
+        const p = this.participants.find(x => x.id === this.selectedId);
+        if (!p) return;
+        const qrEl = document.getElementById('badge-qr');
+        if (qrEl && window.QRCode) {
+          qrEl.innerHTML = '';
+          new QRCode(qrEl, {
+            text: `CONGRESS2027|${p.id}|${p.role}`,
+            width: 96,
+            height: 96,
+            colorDark: '#141554',
+            colorLight: '#ffffff'
+          });
+        }
+        const bcEl = document.getElementById('badge-barcode');
+        if (bcEl && window.JsBarcode) {
+          JsBarcode(bcEl, p.id, {
+            format: 'CODE128',
+            width: 2,
+            height: 40,
+            displayValue: true,
+            fontSize: 13,
+            margin: 2
+          });
+        }
+      },
+
+      printBadge() {
+        const card = document.getElementById('badge-preview-card');
+        const printArea = document.getElementById('print-badge-area');
+        if (!card || !printArea) return;
+        printArea.innerHTML = card.innerHTML;
+        printArea.classList.remove('hidden');
+        window.print();
+        setTimeout(() => printArea.classList.add('hidden'), 500);
+      },
+
+      finishCheckin(e, id) {
+        e.preventDefault();
+        const p = this.participants.find(x => x.id === id);
+        if (!p) return;
+
+        const fd = new FormData(e.target);
+        p.lastName = fd.get('lastName').trim();
+        p.firstName = fd.get('firstName').trim();
+        p.middleName = fd.get('middleName').trim();
+        p.birthDate = fd.get('birthDate');
+        p.docNumber = fd.get('docNumber').trim();
+        p.role = fd.get('role');
+        p.section = fd.get('section');
+        p.specialNeeds = fd.get('specialNeeds').trim();
+        p.verificationStatus = fd.get('verificationStatus');
+
+        const check = this.isBlocked(p);
+        if (check.blocked) {
+          this.saveDB();
+          sound.error();
+          this.showScanAlert('error', 'УВАГА! ЧЕК-ІН ЗАБЛОКОВАНО', check.reason, null);
+          this.render();
+          return;
+        }
+
+        const t = this.nowTime();
+        p.checkinStatus = 'Прибув';
+        if (!p.checkinTime) p.checkinTime = t;
+        if (!p.checkpoints.includes(this.activeCheckpoint)) {
+          p.checkpoints.push(this.activeCheckpoint);
+        }
+        this.saveDB();
+        sound.ok();
+        this.toast(`Учасник ${p.id} підтверджений · ${t}`, 'ok');
+        this.switchView('list');
+      },
+
+      /***************** VIEW 3: SCANNER MODE *****************/
+      templateScan() {
+        return `
+          <div class="p-4 sm:p-8 max-w-3xl mx-auto text-center">
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Режим сканування бейджів</h2>
+            <p class="text-sm text-slate-500 mt-1 mb-6">Працює з USB/Bluetooth сканером штрих-кодів або камерою пристрою</p>
+
+            <!-- Hardware / Manual Input -->
+            <form onsubmit="event.preventDefault(); app.handleScanCode(document.getElementById('manual-scan-input').value); document.getElementById('manual-scan-input').value='';"
+              class="flex gap-2 max-w-lg mx-auto mb-6">
+              <input id="manual-scan-input" placeholder="Введіть ID (напр. D-0018 або D-0023)..."
+                class="flex-1 px-4 py-3.5 text-lg font-mono font-bold border-2 border-slate-300 rounded-xl focus:border-rrBlue outline-none" />
+              <button type="submit" class="px-6 py-3.5 rounded-xl bg-rrBlue hover:bg-rrBlueHover text-white font-bold shadow">OK</button>
+            </form>
+
+            <!-- Camera Box -->
+            <div class="relative bg-slate-900 rounded-2xl overflow-hidden max-w-md mx-auto aspect-video flex items-center justify-center border-4 border-rrDark shadow-xl">
+              <div id="qr-reader" class="w-full"></div>
+              <div class="scanner-laser pointer-events-none"></div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3 mt-6">
+              <button onclick="app.startCameraScanner()" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center gap-2">
+                <i data-lucide="camera" class="w-4 h-4"></i> Увімкнути камеру
+              </button>
+              <button onclick="app.stopCameraScanner()" class="px-5 py-2.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">
+                Зупинити камеру
+              </button>
+            </div>
+
+            <!-- Quick Test Buttons -->
+            <div class="mt-8 pt-6 border-t border-rrBorder">
+              <div class="text-xs font-bold uppercase text-slate-400 mb-3">Швидкий тест сканування</div>
+              <div class="flex flex-wrap justify-center gap-2">
+                <button onclick="app.handleScanCode('D-0018')" class="px-4 py-2 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold">Тест: D-0018 (Дозволено)</button>
+                <button onclick="app.handleScanCode('D-0023')" class="px-4 py-2 rounded-lg bg-red-50 border border-red-300 text-red-800 text-xs font-bold">Тест: D-0023 / E-009 (Тривога!)</button>
+                <button onclick="app.handleScanCode('AA 0001 BP')" class="px-4 py-2 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">Тест: VIP Авто AA 0001 BP</button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /***************** VIEW 4: ANALYTICS & MINORS CONTROL *****************/
+      templateAnalytics() {
+        const delegatesArrived = this.participants.filter(p => p.role === 'Делегат' && p.checkinStatus === 'Прибув').length;
+        const quorumPercent = Math.min(100, Math.round((delegatesArrived / 48) * 100));
+
+        const sectionCounts = SECTIONS.map(sec => ({
+          name: sec,
+          total: this.participants.filter(p => p.section === sec).length,
+          arrived: this.participants.filter(p => p.section === sec && p.checkinStatus === 'Прибув').length
+        }));
+
+        return `
+          <div class="p-4 sm:p-8 max-w-6xl mx-auto space-y-8">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Аналітика та контроль кворуму</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Зведення по секціях та контроль неповнолітніх учасників</p>
+            </div>
+
+            <!-- Quorum Banner -->
+            <div class="p-6 rounded-2xl bg-rrDark text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="text-xs uppercase tracking-widest text-sky-300 font-bold">Кворум для голосування за Резолюцію</div>
+                <div class="text-4xl font-black mt-1">${delegatesArrived} / 48 делегатів</div>
+                <div class="text-xs text-sky-200/80 mt-1">Для ухвалення рішень потрібно 48 із 95 зареєстрованих делегатів</div>
+              </div>
+              <div class="w-full sm:w-64">
+                <div class="flex justify-between text-xs font-bold mb-1"><span>Прогрес</span><span>${quorumPercent}%</span></div>
+                <div class="w-full bg-white/20 h-3 rounded-full overflow-hidden">
+                  <div class="bg-emerald-400 h-3 rounded-full" style="width:${quorumPercent}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section Distribution -->
+            <div class="bg-white border border-rrBorder rounded-2xl p-5 shadow-xs">
+              <h3 class="font-bold text-base text-slate-900 mb-4">Розподіл по 7 секціях</h3>
+              <div class="space-y-3">
+                ${sectionCounts.map(s => `
+                  <div>
+                    <div class="flex justify-between text-sm font-semibold mb-1">
+                      <span>${s.name}</span>
+                      <span class="text-rrDark">${s.arrived} / ${s.total} прибули</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                      <div class="bg-rrBlue h-2.5 rounded-full" style="width:${s.total ? Math.round((s.arrived / s.total) * 100) : 0}%"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Minors & Escorts Control Table -->
+            <div class="bg-white border border-rrBorder rounded-2xl overflow-hidden shadow-xs">
+              <div class="px-5 py-4 bg-rrSide border-b border-rrBorder flex items-center justify-between">
+                <h3 class="font-bold text-base text-slate-900">Контроль неповнолітніх та супроводжуючих (E-001 – E-012)</h3>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                  <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 font-bold border-b border-rrBorder">
+                    <tr>
+                      <th class="px-4 py-3">ID супроводу</th>
+                      <th class="px-4 py-3">ПІБ куратора</th>
+                      <th class="px-4 py-3">Підопічні</th>
+                      <th class="px-4 py-3">Нотаріальна згода</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${this.escorts.map(e => `
+                      <tr class="${e.notaryConsent !== 'Підтверджено' ? 'bg-red-50' : ''}">
+                        <td class="px-4 py-3 font-mono font-bold text-rrDark">${e.id}</td>
+                        <td class="px-4 py-3 font-semibold">${e.fullName} <span class="text-xs text-slate-500">(${e.relation})</span></td>
+                        <td class="px-4 py-3">
+                          ${e.wardsIds.map(wid => `<button onclick="app.openParticipant('${wid}')" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-rrBlue hover:text-white font-mono text-xs font-bold transition">${wid}</button>`).join(' ')}
+                        </td>
+                        <td class="px-4 py-3">
+                          ${e.notaryConsent === 'Підтверджено'
+                            ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Підтверджено</span>`
+                            : `<span class="px-2.5 py-1 rounded-full text-xs font-black bg-red-600 text-white">⚠ ${e.notaryConsent}</span>`
+                          }
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /***************** MODALS & CSV SYNC *****************/
+      openSyncModal() { document.getElementById('sync-modal').classList.remove('hidden'); lucide.createIcons(); },
+      closeSyncModal() { document.getElementById('sync-modal').classList.add('hidden'); },
+      openNewModal() { document.getElementById('new-participant-modal').classList.remove('hidden'); lucide.createIcons(); },
+      closeNewModal() { document.getElementById('new-participant-modal').classList.add('hidden'); },
+
+      createParticipant(e) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const delegateNums = this.participants
+          .filter(p => p.id.startsWith('D-'))
+          .map(p => parseInt(p.id.slice(2), 10) || 0);
+        const nextNum = Math.max(95, ...delegateNums) + 1;
+        const newId = `D-${String(nextNum).padStart(4, '0')}`;
+
+        const newP = {
+          id: newId,
+          lastName: fd.get('lastName').trim(),
+          firstName: fd.get('firstName').trim(),
+          middleName: fd.get('middleName').trim(),
+          birthDate: '2003-01-01',
+          age: 23,
+          gender: '',
+          docType: 'ID-картка',
+          docNumber: fd.get('docNumber').trim(),
+          rnokpp: '',
+          region: fd.get('region').trim() || 'м. Київ',
+          city: '',
+          organization: 'Реєстрація на місці',
+          quota: 'Організація',
+          section: fd.get('section'),
+          accessLevel: 'Повний',
+          role: fd.get('role'),
+          phone: fd.get('phone').trim(),
+          email: '',
+          isMinor: false,
+          escortId: '',
+          specialNeeds: 'Немає',
+          pdConsent: 'Так',
+          verificationStatus: 'Верифіковано',
+          checkinStatus: 'Прибув',
+          checkinTime: this.nowTime(),
+          checkpoints: ['gate', 'registration'],
+          carPlate: ''
+        };
+
+        this.participants.push(newP);
+        this.saveDB();
+        this.closeNewModal();
+        e.target.reset();
+        this.toast(`Створено учасника ${newId}!`, 'ok');
+        this.openParticipant(newId);
+      },
+
+      exportCSV() {
+        const csv = Papa.unparse(this.participants);
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `congress-2027-export-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        this.toast('CSV файл експортовано', 'ok');
+      },
+
+      exportJSON() {
+        const blob = new Blob([JSON.stringify({ participants: this.participants, escorts: this.escorts }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `congress-2027-db-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        this.toast('JSON бекап збережено', 'ok');
+      },
+
+      importCSV(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        Papa.parse(file, {
+          header: true,
+          skipEmptyLines: true,
+          complete: (res) => {
+            if (!res.data || !res.data.length) return this.toast('Файл порожній', 'error');
+            const mapped = res.data.map((row, idx) => ({
+              id: row.id || `D-${String(idx + 100).padStart(4, '0')}`,
+              lastName: row.lastName || row['Прізвище'] || 'Без прізвища',
+              firstName: row.firstName || row["Ім'я"] || '',
+              middleName: row.middleName || row['По батькові'] || '',
+              birthDate: row.birthDate || '2003-01-01',
+              age: parseInt(row.age || 22, 10),
+              docNumber: row.docNumber || row['Серія/№'] || '',
+              region: row.region || row['Область'] || '',
+              section: row.section || row['Секція'] || SECTIONS[0],
+              role: row.role || 'Делегат',
+              phone: row.phone || '',
+              isMinor: row.isMinor === 'true' || row.isMinor === 'ТАК',
+              escortId: row.escortId || '',
+              specialNeeds: row.specialNeeds || 'Немає',
+              verificationStatus: row.verificationStatus || 'Верифіковано',
+              checkinStatus: row.checkinStatus || 'Не прибув',
+              checkinTime: row.checkinTime || '',
+              checkpoints: [],
+              carPlate: row.carPlate || ''
+            }));
+            this.participants = mapped;
+            this.saveDB();
+            this.closeSyncModal();
+            this.render();
+            this.toast(`Імпортовано ${mapped.length} записів!`, 'ok');
+          }
+        });
+      },
+
+      resetDemoData() {
+        localStorage.removeItem(STORAGE_KEY);
+        this.participants = structuredClone(PARTICIPANTS_SEED);
+        this.escorts = structuredClone(ESCORTS_SEED);
+        this.saveDB();
+        this.closeSyncModal();
+        this.switchView('list');
+        this.toast('Демо-дані відновлено', 'info');
+      },
+
+      toast(msg, type = 'ok') {
+        const el = document.getElementById('toast');
+        const colors = { ok: 'bg-emerald-600', error: 'bg-red-600', warn: 'bg-amber-600', info: 'bg-rrDark' };
+        el.className = `fixed bottom-5 right-5 z-50 px-5 py-3 rounded-xl shadow-xl font-semibold text-sm text-white flex items-center gap-2 fade-in ${colors[type] || colors.info}`;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => app.init());
+  </script>
+</body>
+</html>
