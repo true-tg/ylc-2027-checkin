@@ -352,8 +352,24 @@
       'Міжнародна адвокація та євроінтеграція'
     ];
 
+    /* 12 Супроводжуючих / Кураторів (E-001 – E-012) */
     const ESCORTS_SEED = [
-      /* VIP Guests with vehicle plates for gate checkpoint (46 осіб) */
+      { id: 'E-001', fullName: 'Шевчук Олена Ігорівна', docNumber: '002341101', phone: '+380671110101', relation: 'мати', notaryConsent: 'Підтверджено', wardsIds: ['D-0007'] },
+      { id: 'E-002', fullName: 'Мельник Петро Васильович', docNumber: '002341102', phone: '+380671110102', relation: 'батько', notaryConsent: 'Підтверджено', wardsIds: ['D-0011'] },
+      { id: 'E-003', fullName: 'Коваленко Марія Степанівна', docNumber: '002341103', phone: '+380671110103', relation: 'куратор', notaryConsent: 'Підтверджено', wardsIds: ['D-0015'] },
+      { id: 'E-004', fullName: 'Бондар Андрій Миколайович', docNumber: '002341104', phone: '+380671110104', relation: 'опікун', notaryConsent: 'Підтверджено', wardsIds: ['D-0019'] },
+      { id: 'E-005', fullName: 'Ткаченко Ірина Олександрівна', docNumber: '002341105', phone: '+380671110105', relation: 'мати', notaryConsent: 'Підтверджено', wardsIds: ['D-0031'] },
+      { id: 'E-006', fullName: 'Олійник Сергій Володимирович', docNumber: '002341106', phone: '+380671110106', relation: 'куратор', notaryConsent: 'Підтверджено', wardsIds: ['D-0042'] },
+      { id: 'E-007', fullName: 'Савченко Наталія Петрівна', docNumber: '002341107', phone: '+380671110107', relation: 'мати', notaryConsent: 'Підтверджено', wardsIds: ['D-0054'] },
+      { id: 'E-008', fullName: 'Лисенко Віктор Іванович', docNumber: '002341108', phone: '+380671110108', relation: 'батько', notaryConsent: 'Підтверджено', wardsIds: ['D-0063'] },
+      { id: 'E-009', fullName: 'Поліщук Дмитро Костянтинович', docNumber: '002341109', phone: '+380671110109', relation: 'куратор', notaryConsent: 'Відсутні документи', wardsIds: ['D-0023'] },
+      { id: 'E-010', fullName: 'Кравчук Тетяна Олегівна', docNumber: '002341110', phone: '+380671110110', relation: 'мати', notaryConsent: 'Підтверджено', wardsIds: ['D-0072'] },
+      { id: 'E-011', fullName: 'Мороз Роман Євгенович', docNumber: '002341111', phone: '+380671110111', relation: 'опікун', notaryConsent: 'Підтверджено', wardsIds: ['D-0081'] },
+      { id: 'E-012', fullName: 'Захарченко Оксана Борисівна', docNumber: '002341112', phone: '+380671110112', relation: 'куратор', notaryConsent: 'Підтверджено', wardsIds: ['D-0090'] }
+    ];
+
+    /* 46 Запрошених гостей та VIP (V-001 – V-046) */
+    const VIPS_SEED = [
       { id: 'V-001', lastName: 'Гончаренко', firstName: 'Олексій', middleName: 'Валерійович', birthDate: '1985-04-12', age: 41, gender: 'Ч', docType: 'ID-картка', docNumber: 'VIP000101', rnokpp: '', region: 'м. Київ', city: 'Київ', organization: 'Народний депутат України', quota: 'Запрошені', section: 'Загальний протокол', accessLevel: 'VIP', role: 'VIP', phone: '+380441110001', email: '', isMinor: false, escortId: '', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: 'AA 0001 BP' },
       { id: 'V-002', lastName: 'Кравець', firstName: 'Ірина', middleName: 'Володимирівна', birthDate: '1988-09-03', age: 38, gender: 'Ж', docType: 'ID-картка', docNumber: 'VIP000102', rnokpp: '', region: 'м. Київ', city: 'Київ', organization: 'Заступниця Міністра молоді та спорту', quota: 'Запрошені', section: 'Молодіжна політика та самоврядування', accessLevel: 'VIP', role: 'VIP', phone: '+380441110002', email: '', isMinor: false, escortId: '', specialNeeds: 'Немає', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Прибув', checkinTime: '08:45', checkpoints: ['gate', 'registration'], carPlate: 'KA 7788 XX' },
       { id: 'V-003', lastName: 'Стефанчук', firstName: 'Марко', middleName: 'Петрович', birthDate: '1982-12-20', age: 44, gender: 'Ч', docType: 'Закордонний', docNumber: 'VIP000103', rnokpp: '', region: 'Міжнародний', city: 'Брюссель', organization: 'Радник представництва ЄС в Україні', quota: 'Запрошені', section: 'Міжнародна адвокація та євроінтеграція', accessLevel: 'VIP', role: 'VIP', phone: '+380441110003', email: '', isMinor: false, escortId: '', specialNeeds: 'Вегетаріанське', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: 'D 042 119' },
@@ -402,6 +418,93 @@
       { id: 'V-046', lastName: 'Діденко', firstName: 'Маргарита', middleName: 'Олегівна', birthDate: '1990-07-16', age: 36, gender: 'Ж', docType: 'Закордонний', docNumber: 'VIP000146', rnokpp: '', region: 'Міжнародний', city: 'Брюссель', organization: 'Спеціальна представниця Європейського молодіжного форуму', quota: 'Запрошені', section: 'Міжнародна адвокація та євроінтеграція', accessLevel: 'VIP', role: 'VIP', phone: '+380441110046', email: '', isMinor: false, escortId: '', specialNeeds: 'Вегетаріанське', pdConsent: 'Так', verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: 'D 042 290' }
     ];
 
+    /* Генератор усіх 95 делегатів (D-0001 – D-0095) + об'єднання з 46 VIP-гостями = 141 учасник у базі */
+    const MINOR_ESCORT_MAP = {
+      7: 'E-001', 11: 'E-002', 15: 'E-003', 19: 'E-004', 23: 'E-009',
+      31: 'E-005', 42: 'E-006', 54: 'E-007', 63: 'E-008', 72: 'E-010',
+      81: 'E-011', 90: 'E-012'
+    };
+
+    const LAST_NAMES_POOL = [
+      'Бондаренко', 'Мельник', 'Коваленко', 'Ткаченко', 'Кравченко', 'Олійник', 'Шевчук', 'Поліщук', 'Лисенко', 'Савченко',
+      'Петренко', 'Марченко', 'Руденко', 'Мороз', 'Клименко', 'Павленко', 'Кравчук', 'Кузьменко', 'Пономаренко', 'Василенко',
+      'Сидоренко', 'Гриценко', 'Демченко', 'Яковенко', 'Іваненко', 'Мазур', 'Гаврилюк', 'Костюк', 'Тимченко', 'Сергієнко'
+    ];
+    const FIRST_NAMES_F = ['Богдана', 'Анастасія', 'Софія', 'Дарина', 'Вікторія', 'Марія', 'Олександра', 'Анна', 'Катерина', 'Юлія', 'Олена', 'Ірина'];
+    const FIRST_NAMES_M = ['Олександр', 'Максим', 'Артем', 'Дмитро', 'Назар', 'Тарас', 'Іван', 'Володимир', 'Богдан', 'Роман', 'Андрій', 'Євген'];
+    const REGIONS_POOL = [
+      'Вінницька обл.', 'Волинська обл.', 'Дніпропетровська обл.', 'Донецька обл.', 'Житомирська обл.', 'Закарпатська обл.',
+      'Запорізька обл.', 'Івано-Франківська обл.', 'Київська обл.', 'Кіровоградська обл.', 'Львівська обл.', 'Миколаївська обл.',
+      'Одеська обл.', 'Полтавська обл.', 'Рівненська обл.', 'Сумська обл.', 'Тернопільська обл.', 'Харківська обл.',
+      'Херсонська обл.', 'Хмельницька обл.', 'Черкаська обл.', 'Чернівецька обл.', 'Чернігівська обл.', 'м. Київ'
+    ];
+
+    const DELEGATES_SEED = Array.from({ length: 95 }, (_, idx) => {
+      const n = idx + 1;
+      const id = `D-${String(n).padStart(4, '0')}`;
+      const isMinor = Boolean(MINOR_ESCORT_MAP[n]);
+      const isFemale = n % 2 === 1;
+
+      if (n === 18) {
+        return {
+          id: 'D-0018', lastName: 'Коваленко', firstName: 'Максим', middleName: 'Андрійович',
+          birthDate: '2004-05-14', age: 22, gender: 'Ч', docType: 'ID-картка', docNumber: '004512890', rnokpp: '3812004512',
+          region: 'Дніпропетровська обл.', city: 'Дніпро', organization: 'Молодіжна рада Дніпра', quota: 'Регіональна',
+          section: SECTIONS[0], accessLevel: 'Повний', role: 'Делегат', phone: '+380671230018', email: 'd0018@congress.ua',
+          isMinor: false, escortId: '', specialNeeds: 'Немає', pdConsent: 'Так',
+          verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: ''
+        };
+      }
+      if (n === 23) {
+        return {
+          id: 'D-0023', lastName: 'Шевчук', firstName: 'Ілля', middleName: 'Ігорович',
+          birthDate: '2010-03-22', age: 16, gender: 'Ч', docType: 'ID-картка', docNumber: '008912345', rnokpp: '4025008912',
+          region: 'Львівська обл.', city: 'Львів', organization: 'Учнівський парламент', quota: 'Регіональна',
+          section: SECTIONS[1], accessLevel: 'Обмежений', role: 'Делегат', phone: '+380671230023', email: 'd0023@congress.ua',
+          isMinor: true, escortId: 'E-009', specialNeeds: 'Немає', pdConsent: 'Так',
+          verificationStatus: 'Верифіковано', checkinStatus: 'Не прибув', checkinTime: '', checkpoints: [], carPlate: ''
+        };
+      }
+
+      const lastName = LAST_NAMES_POOL[idx % LAST_NAMES_POOL.length];
+      const firstName = isFemale ? FIRST_NAMES_F[idx % FIRST_NAMES_F.length] : FIRST_NAMES_M[idx % FIRST_NAMES_M.length];
+      const age = isMinor ? (15 + (n % 3)) : (18 + (n % 12));
+      const arrived = n <= 12;
+
+      return {
+        id,
+        lastName,
+        firstName,
+        middleName: isFemale ? 'Олександрівна' : 'Сергійович',
+        birthDate: `${2026 - age}-${String((n % 12) + 1).padStart(2, '0')}-${String((n % 27) + 1).padStart(2, '0')}`,
+        age,
+        gender: isFemale ? 'Ж' : 'Ч',
+        docType: 'ID-картка',
+        docNumber: String(100000000 + n * 1234),
+        rnokpp: String(3000000000 + n * 54321),
+        region: REGIONS_POOL[idx % REGIONS_POOL.length],
+        city: '',
+        organization: 'Регіональна молодіжна рада',
+        quota: n % 4 === 0 ? 'Організація' : 'Регіональна',
+        section: SECTIONS[idx % SECTIONS.length],
+        accessLevel: isMinor ? 'Під наглядом' : 'Повний',
+        role: 'Делегат',
+        phone: `+38067${String(1000000 + n * 111)}`,
+        email: `d${String(n).padStart(4, '0')}@congress.ua`,
+        isMinor,
+        escortId: isMinor ? MINOR_ESCORT_MAP[n] : '',
+        specialNeeds: n % 9 === 0 ? 'Вегетаріанське' : 'Немає',
+        pdConsent: 'Так',
+        verificationStatus: 'Верифіковано',
+        checkinStatus: arrived ? 'Прибув' : 'Не прибув',
+        checkinTime: arrived ? `09:${String(10 + n).padStart(2, '0')}` : '',
+        checkpoints: arrived ? ['gate', 'registration'] : [],
+        carPlate: ''
+      };
+    });
+
+    const PARTICIPANTS_SEED = [...DELEGATES_SEED, ...VIPS_SEED];
+
     const ALPHABET = ['УСІ', 'А', 'Б', 'В', 'Г', 'Д', 'Е', 'Є', 'Ж', 'З', 'І', 'Ї', 'К', 'Л', 'М', 'Н', 'О', 'П', 'Р', 'С', 'Т', 'У', 'Ф', 'Х', 'Ц', 'Ч', 'Ш', 'Щ', 'Ю', 'Я'];
 
     const CHECKPOINT_LABELS = {
@@ -412,110 +515,7 @@
       voting: '5. Голосування QR'
     };
 
-    const STORAGE_KEY = 'congress_os_2027_db_v2';
-
-    /*************************************************************************
-     * 2. AUDIO FEEDBACK (Tone.js)
-     *************************************************************************/
-    const sound = {
-      synth: null,
-      init() {
-        if (!this.synth && window.Tone) {
-          this.synth = new Tone.Synth().toDestination();
-        }
-      },
-      async ok() {
-        try {
-          this.init();
-          if (window.Tone && Tone.context.state !== 'running') await Tone.start();
-          this.synth?.triggerAttackRelease('C6', '0.12');
-          setTimeout(() => this.synth?.triggerAttackRelease('E6', '0.15'), 100);
-        } catch (e) {}
-      },
-      async error() {
-        try {
-          this.init();
-          if (window.Tone && Tone.context.state !== 'running') await Tone.start();
-          this.synth?.triggerAttackRelease('A3', '0.2');
-          setTimeout(() => this.synth?.triggerAttackRelease('F3', '0.3'), 180);
-        } catch (e) {}
-      }
-    };
-
-    /*************************************************************************
-     * 3. MAIN APPLICATION CONTROLLER
-     *************************************************************************/
-    const app = {
-      participants: [],
-      escorts: [],
-      view: 'list', // 'list' | 'detail' | 'scan' | 'analytics'
-      selectedId: null,
-      searchQuery: '',
-      activeLetter: 'УСІ',
-      activeCheckpoint: 'registration',
-      html5QrScanner: null,
-
-      init() {
-        this.loadDB();
-        this.bindHardwareScanner();
-        this.render();
-      },
-
-      loadDB() {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEY);
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            this.participants = parsed.participants || structuredClone(PARTICIPANTS_SEED);
-            this.escorts = parsed.escorts || structuredClone(ESCORTS_SEED);
-          } else {
-            this.participants = structuredClone(PARTICIPANTS_SEED);
-            this.escorts = structuredClone(ESCORTS_SEED);
-            this.saveDB();
-          }
-        } catch (e) {
-          this.participants = structuredClone(PARTICIPANTS_SEED);
-          this.escorts = structuredClone(ESCORTS_SEED);
-        }
-      },
-
-      saveDB() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            participants: this.participants,
-            escorts: this.escorts,
-            updatedAt: new Date().toISOString()
-          }));
-          const ind = document.getElementById('save-indicator');
-          if (ind) {
-            ind.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Збережено · ${this.nowTime()}</span>`;
-          }
-        } catch (e) {
-          this.toast('Помилка локального збереження', 'error');
-        }
-      },
-
-      nowTime() {
-        return new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
-      },
-
-      getEscort(escortId) {
-        return this.escorts.find(e => e.id === escortId) || null;
-      },
-
-      isBlocked(p) {
-        if (p.verificationStatus !== 'Верифіковано') return { blocked: true, reason: 'Документ учасника не верифіковано!' };
-        if (p.isMinor) {
-          const escort = this.getEscort(p.escortId);
-          if (!escort || escort.notaryConsent !== 'Підтверджено') {
-            return {
-              blocked: true,
-              reason: `ВІДСУТНЯ НОТАРІАЛЬНА ЗГОДА СУПРОВОДУ (${escort ? `${escort.id} ${escort.fullName}` : 'не призначено'})`
-            };
-          }
-        }
-        return { blocked: false, reason: '' };
-      },
+    const STORAGE_KEY = 'congress_os_2027_db_v3';
 
       changeCheckpoint(val) {
         this.activeCheckpoint = val;
