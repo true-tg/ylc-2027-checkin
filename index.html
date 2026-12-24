@@ -83,9 +83,10 @@
     }
     /* Print Badge Styles (A6 / Thermal Printer clean layout) */
     @media print {
-      body * { visibility: hidden !important; }
-      #print-badge-area, #print-badge-area * { visibility: visible !important; }
-      #print-badge-area {
+      body.print-badge-mode * { visibility: hidden !important; }
+      body.print-badge-mode #print-badge-area,
+      body.print-badge-mode #print-badge-area * { visibility: visible !important; }
+      body.print-badge-mode #print-badge-area {
         position: fixed !important;
         left: 50% !important;
         top: 50% !important;
@@ -97,6 +98,63 @@
         display: block !important;
         z-index: 99999 !important;
       }
+
+      /* DSTU 4163:2020 Official Landscape A4 Journal Print Styles */
+      body.print-dstu-mode > *:not(#dstu-print-area) { display: none !important; }
+      body.print-dstu-mode #dstu-print-area {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        font-family: "Times New Roman", "PT Serif", "DejaVu Serif", serif !important;
+        font-size: 11pt !important;
+        line-height: 1.25 !important;
+      }
+      @page {
+        size: A4 landscape;
+        margin: 20mm 10mm 20mm 30mm;
+      }
+    }
+
+    #dstu-print-area {
+      font-family: "Times New Roman", "PT Serif", "DejaVu Serif", serif;
+      color: #000;
+    }
+    .dstu-table {
+      width: 257mm;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin-top: 4mm;
+    }
+    .dstu-table thead {
+      display: table-header-group;
+    }
+    .dstu-table tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .dstu-table th, .dstu-table td {
+      border: 1px solid #000000;
+      padding: 2mm 1.8mm;
+      vertical-align: top;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      font-size: 9.5pt;
+      line-height: 1.2;
+    }
+    .dstu-table th {
+      font-weight: bold;
+      text-align: center;
+      background: #F2F2F2;
+      font-size: 9pt;
+    }
+    .dstu-sig-block {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin-top: 8mm;
+      width: 257mm;
+    }
     }
 
     .badge-role-delegate { background: linear-gradient(135deg, #141554 0%, #1D63DC 100%); }
@@ -186,6 +244,11 @@
       </div>
 
       <!-- Import / Export Modal Trigger -->
+      <button onclick="app.openDstuModal()" title="Експорт журналу прибулих (PDF ДСТУ)"
+        class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 border border-amber-400 text-xs font-bold flex items-center gap-1.5 transition">
+        <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+        <span class="hidden xl:inline">PDF ДСТУ</span>
+      </button>
       <button onclick="app.openSyncModal()" title="Імпорт / Експорт CSV"
         class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold flex items-center gap-1.5 transition">
         <i data-lucide="database" class="w-3.5 h-3.5"></i>
@@ -350,6 +413,77 @@
 
   <!-- Hidden clean print badge container -->
   <div id="print-badge-area" class="hidden bg-white rounded-2xl overflow-hidden"></div>
+
+  <!-- DSTU 4163:2020 Official Journal Settings Modal -->
+  <div id="dstu-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 fade-in">
+    <div class="bg-white max-w-xl w-full border-2 border-rrDark overflow-hidden">
+      <div class="bg-rrDark text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="file-text" class="w-5 h-5 text-amber-300"></i>
+          <h3 class="font-bold text-base uppercase tracking-wide">Експорт журналу (PDF · ДСТУ 4163:2020)</h3>
+        </div>
+        <button onclick="app.closeDstuModal()" class="p-1 hover:bg-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="app.generateDstuPdf(event)" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Кого включити</label>
+            <select name="filter" class="w-full px-3 py-2.5 border border-slate-300 text-sm bg-white">
+              <option value="arrived" selected>Лише ті, хто пройшов Check-in (прибули)</option>
+              <option value="all">Усі за списком</option>
+              <option value="minors">Лише неповнолітні та супроводжуючі</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Сортування</label>
+            <select name="sort" class="w-full px-3 py-2.5 border border-slate-300 text-sm bg-white">
+              <option value="time" selected>За часом прибуття</option>
+              <option value="alpha">В алфавітному порядку (А–Я)</option>
+              <option value="section">За секціями</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-200">
+          <div class="text-xs font-bold uppercase text-slate-500 mb-2">Підписанти (у підвалі документа за ДСТУ)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Посада (1)</label>
+              <input name="role1" value="Керівник служби реєстрації" class="w-full px-3 py-2 border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Власне ім'я ПРІЗВИЩЕ (1)</label>
+              <input name="name1" value="Олександр КОВАЛЕНКО" class="w-full px-3 py-2 border border-slate-300 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Посада (2)</label>
+              <input name="role2" value="Секретар мандатної комісії" class="w-full px-3 py-2 border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Власне ім'я ПРІЗВИЩЕ (2)</label>
+              <input name="name2" value="Марія ШЕВЧУК" class="w-full px-3 py-2 border border-slate-300 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 p-3">
+          Формат: <strong>A4 альбомний (297 × 210 мм)</strong> · Поля ДСТУ: ліве 30 мм, праве 10 мм, верхнє/нижнє 20 мм. У вікні друку браузера оберіть <strong>«Зберегти як PDF»</strong> та увімкніть опцію «Фонова графіка» (за бажанням).
+        </div>
+
+        <div class="flex justify-between pt-3 border-t border-slate-200">
+          <button type="button" onclick="app.closeDstuModal()" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 font-bold text-sm text-slate-800">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 bg-rrBlue hover:bg-rrBlueHover font-bold text-sm text-white flex items-center gap-2">
+            <i data-lucide="printer" class="w-4 h-4"></i> Сформувати PDF (ДСТУ)
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hidden DSTU 4163:2020 Print/PDF Container -->
+  <div id="dstu-print-area" class="hidden"></div>
 
   <script>
     /*************************************************************************
@@ -1205,8 +1339,12 @@
         if (!card || !printArea) return;
         printArea.innerHTML = card.innerHTML;
         printArea.classList.remove('hidden');
+        document.body.classList.add('print-badge-mode');
         window.print();
-        setTimeout(() => printArea.classList.add('hidden'), 500);
+        setTimeout(() => {
+          document.body.classList.remove('print-badge-mode');
+          printArea.classList.add('hidden');
+        }, 500);
       },
 
       finishCheckin(e, id) {
@@ -1302,9 +1440,14 @@
 
         return `
           <div class="p-4 sm:p-8 max-w-6xl mx-auto space-y-8">
-            <div>
-              <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Аналітика та контроль кворуму</h2>
-              <p class="text-sm text-slate-500 mt-0.5">Зведення по секціях та контроль неповнолітніх учасників</p>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Аналітика та контроль кворуму</h2>
+                <p class="text-sm text-slate-500 mt-0.5">Зведення по секціях та контроль неповнолітніх учасників</p>
+              </div>
+              <button onclick="app.openDstuModal()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm flex items-center gap-2 border border-amber-600">
+                <i data-lucide="file-text" class="w-4 h-4"></i> Експорт журналу прибулих (PDF ДСТУ)
+              </button>
             </div>
 
             <!-- Quorum Banner -->
@@ -1382,55 +1525,156 @@
       /***************** MODALS & CSV SYNC *****************/
       openSyncModal() { document.getElementById('sync-modal').classList.remove('hidden'); lucide.createIcons(); },
       closeSyncModal() { document.getElementById('sync-modal').classList.add('hidden'); },
+      openDstuModal() { document.getElementById('dstu-modal').classList.remove('hidden'); lucide.createIcons(); },
+      closeDstuModal() { document.getElementById('dstu-modal').classList.add('hidden'); },
       openNewModal() { document.getElementById('new-participant-modal').classList.remove('hidden'); lucide.createIcons(); },
       closeNewModal() { document.getElementById('new-participant-modal').classList.add('hidden'); },
 
-      createParticipant(e) {
+      /* Ukrainian number to words helper (for DSTU summary line) */
+      numberToWordsUk(n) {
+        const num = parseInt(n, 10) || 0;
+        if (num === 0) return 'нуль';
+        const ones = ['', 'одна', 'дві', 'три', 'чотири', "п'ять", 'шість', 'сім', 'вісім', "дев'ять"];
+        const teens = ['десять', 'одинадцять', 'дванадцять', 'тринадцять', 'чотирнадцять', "п'ятнадцять", 'шістнадцять', 'сімнадцять', 'вісімнадцять', "дев'ятнадцять"];
+        const tens = ['', '', 'двадцять', 'тридцять', 'сорок', "п'ятдесят", 'шістдесят', 'сімдесят', 'вісімдесят', "дев'яносто"];
+        const hundreds = ['', 'сто', 'двісті', 'триста', 'чотириста', "п'ятсот", 'шістсот', 'сімсот', 'вісімсот', "дев'ятсот"];
+        const parts = [];
+        const h = Math.floor(num / 100);
+        const r = num % 100;
+        if (h > 0 && h < 10) parts.push(hundreds[h]);
+        if (r >= 10 && r < 20) parts.push(teens[r - 10]);
+        else {
+          const t = Math.floor(r / 10);
+          const o = r % 10;
+          if (t > 0) parts.push(tens[t]);
+          if (o > 0) parts.push(ones[o]);
+        }
+        return parts.join(' ');
+      },
+
+      generateDstuPdf(e) {
         e.preventDefault();
         const fd = new FormData(e.target);
-        const delegateNums = this.participants
-          .filter(p => p.id.startsWith('D-'))
-          .map(p => parseInt(p.id.slice(2), 10) || 0);
-        const nextNum = Math.max(95, ...delegateNums) + 1;
-        const newId = `D-${String(nextNum).padStart(4, '0')}`;
+        const filter = fd.get('filter');
+        const sort = fd.get('sort');
+        const role1 = (fd.get('role1') || 'Керівник служби реєстрації').trim();
+        const name1 = (fd.get('name1') || '').trim();
+        const role2 = (fd.get('role2') || 'Секретар мандатної комісії').trim();
+        const name2 = (fd.get('name2') || '').trim();
 
-        const newP = {
-          id: newId,
-          lastName: fd.get('lastName').trim(),
-          firstName: fd.get('firstName').trim(),
-          middleName: fd.get('middleName').trim(),
-          birthDate: '2003-01-01',
-          age: 23,
-          gender: '',
-          docType: 'ID-картка',
-          docNumber: fd.get('docNumber').trim(),
-          rnokpp: '',
-          region: fd.get('region').trim() || 'м. Київ',
-          city: '',
-          organization: 'Реєстрація на місці',
-          quota: 'Організація',
-          section: fd.get('section'),
-          accessLevel: 'Повний',
-          role: fd.get('role'),
-          phone: fd.get('phone').trim(),
-          email: '',
-          isMinor: false,
-          escortId: '',
-          specialNeeds: 'Немає',
-          pdConsent: 'Так',
-          verificationStatus: 'Верифіковано',
-          checkinStatus: 'Прибув',
-          checkinTime: this.nowTime(),
-          checkpoints: ['gate', 'registration'],
-          carPlate: ''
-        };
+        let rows = [...this.participants];
+        if (filter === 'arrived') {
+          rows = rows.filter(p => p.checkinStatus === 'Прибув');
+        } else if (filter === 'minors') {
+          rows = rows.filter(p => p.isMinor);
+        }
 
-        this.participants.push(newP);
-        this.saveDB();
-        this.closeNewModal();
-        e.target.reset();
-        this.toast(`Створено учасника ${newId}!`, 'ok');
-        this.openParticipant(newId);
+        if (sort === 'time') {
+          rows.sort((a, b) => (a.checkinTime || '99:99').localeCompare(b.checkinTime || '99:99'));
+        } else if (sort === 'alpha') {
+          rows.sort((a, b) => a.lastName.localeCompare(b.lastName, 'uk'));
+        } else if (sort === 'section') {
+          rows.sort((a, b) => (a.section || '').localeCompare(b.section || '', 'uk') || a.lastName.localeCompare(b.lastName, 'uk'));
+        }
+
+        const delegatesArrived = this.participants.filter(p => p.role === 'Делегат' && p.checkinStatus === 'Прибув').length;
+        const quorumText = delegatesArrived >= 48 ? 'наявний' : 'відсутній';
+        const today = new Date();
+        const dateStr = `${String(today.getDate()).padStart(2, '0')}.${String(today.getMonth() + 1).padStart(2, '0')}.${today.getFullYear()}`;
+        const timeStr = `${String(today.getHours()).padStart(2, '0')}:${String(today.getMinutes()).padStart(2, '0')}`;
+
+        const area = document.getElementById('dstu-print-area');
+        area.innerHTML = `
+          <div style="width:257mm;">
+            <!-- Right top stamp (DSTU 4163:2020) -->
+            <div style="text-align:right; font-size:11pt; line-height:1.3; margin-bottom:6mm;">
+              <div>Додаток до протоколу реєстрації</div>
+              <div>Конгресу молодих лідерів – 2027</div>
+            </div>
+
+            <!-- Centered Document Title -->
+            <div style="text-align:center; margin-bottom:4mm;">
+              <div style="font-size:14pt; font-weight:bold; text-transform:uppercase; letter-spacing:0.3px;">
+                ЖУРНАЛ РЕЄСТРАЦІЇ ТА ПРИБУТТЯ УЧАСНИКІВ
+              </div>
+              <div style="font-size:14pt; font-weight:bold; text-transform:uppercase; letter-spacing:0.3px;">
+                КОНГРЕСУ МОЛОДИХ ЛІДЕРІВ – 2027
+              </div>
+              <div style="font-size:10.5pt; margin-top:2.5mm;">
+                Дата формування: <strong>${dateStr} ${timeStr}</strong> · Місце проведення: <strong>м. Київ</strong><br/>
+                Зареєстровано та прибуло: <strong>${delegatesArrived} із 95 делегатів</strong>; кворум: <strong>${quorumText}</strong>
+              </div>
+            </div>
+
+            <!-- Horizontal Table (257mm exact total width) -->
+            <table class="dstu-table">
+              <thead>
+                <tr>
+                  <th style="width:10mm;">№ з/п</th>
+                  <th style="width:18mm;">ID</th>
+                  <th style="width:58mm;">Прізвище, власне ім'я, по батькові</th>
+                  <th style="width:45mm;">Категорія / Секція</th>
+                  <th style="width:44mm;">Область / Організація</th>
+                  <th style="width:30mm;">Документ (серія, №)</th>
+                  <th style="width:24mm;">Час прибуття (Check-in)</th>
+                  <th style="width:28mm;">Особистий підпис / Примітка</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.length === 0 ? `
+                  <tr><td colspan="8" style="text-align:center; padding:8mm;">За обраним фільтром записів немає.</td></tr>
+                ` : rows.map((p, i) => {
+                  const escort = p.isMinor ? this.getEscort(p.escortId) : null;
+                  const note = p.isMinor
+                    ? `Супровід ${p.escortId || '—'}${escort && escort.notaryConsent !== 'Підтверджено' ? ' (без згоди!)' : ''}`
+                    : '';
+                  return `
+                    <tr>
+                      <td style="text-align:center;">${i + 1}</td>
+                      <td style="text-align:center; font-weight:bold;">${p.id}</td>
+                      <td>${p.lastName} ${p.firstName} ${p.middleName || ''}</td>
+                      <td><strong>${p.role}</strong><br/><span style="font-size:8.5pt;">${p.section || ''}</span></td>
+                      <td>${p.region || ''}${p.organization ? `<br/><span style="font-size:8.5pt;">${p.organization}</span>` : ''}</td>
+                      <td style="text-align:center;">${p.docNumber || '—'}</td>
+                      <td style="text-align:center;">${p.checkinStatus === 'Прибув' ? `${dateStr}<br/>${p.checkinTime || '—'}` : 'Не прибув'}</td>
+                      <td style="font-size:8.5pt; height:10mm;">${note}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+
+            <!-- Summary Line -->
+            <div style="margin-top:5mm; font-size:11.5pt;">
+              Всього прибуло та зареєстровано: <strong>${rows.length}</strong> (<em>${this.numberToWordsUk(rows.length)}</em>) осіб.
+            </div>
+
+            <!-- DSTU 4163:2020 Signatures Block -->
+            <div class="dstu-sig-block">
+              <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:7mm;">
+                <div style="width:95mm; font-size:11.5pt;">${role1}</div>
+                <div style="width:65mm; border-bottom:1px solid #000; height:5mm;"></div>
+                <div style="width:85mm; text-align:right; font-size:11.5pt; font-weight:bold;">${name1}</div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                <div style="width:95mm; font-size:11.5pt;">${role2}</div>
+                <div style="width:65mm; border-bottom:1px solid #000; height:5mm;"></div>
+                <div style="width:85mm; text-align:right; font-size:11.5pt; font-weight:bold;">${name2}</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        this.closeDstuModal();
+        area.classList.remove('hidden');
+        document.body.classList.add('print-dstu-mode');
+        setTimeout(() => {
+          window.print();
+          setTimeout(() => {
+            document.body.classList.remove('print-dstu-mode');
+            area.classList.add('hidden');
+          }, 500);
+        }, 150);
       },
 
       exportCSV() {
